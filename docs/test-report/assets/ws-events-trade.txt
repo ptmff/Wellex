@@ -1,0 +1,18 @@
+$ node capture-ws.js   # ws://127.0.0.1:3100/ws, market 2e1ced15-ecff-4440-aab4-7a77bc13f586
+[08:12:05.448] A(trader) <- {"type":"heartbeat","payload":{"clientId":"11616649-7c81-4ab3-aa0b-08d34ea9ae50"},"timestamp":"2026-11-30T08:12:05.445Z"}
+[08:12:05.449] A(trader) -> {"type":"auth","token":"<JWT of test user>"}
+[08:12:05.450] A(trader) -> {"type":"subscribe_market","marketId":"2e1ced15-ecff-4440-aab4-7a77bc13f586"}
+[08:12:05.450] A(trader) -> {"type":"subscribe_portfolio"}
+[08:12:05.450] B(observer) -> {"type":"subscribe_market","marketId":"2e1ced15-ecff-4440-aab4-7a77bc13f586"}
+[08:12:05.451] B(observer) <- {"type":"heartbeat","payload":{"clientId":"816b5501-7d7f-4479-8ca5-c2ca34c6d745"},"timestamp":"2026-11-30T08:12:05.449Z"}
+[08:12:05.451] A(trader) <- {"type":"subscribed","payload":{"userId":"f6396c63-bfe2-40bd-8416-07ab1c6e4128"},"timestamp":"2026-11-30T08:12:05.451Z"}
+[08:12:05.451] A(trader) <- {"type":"subscribed","payload":{"marketId":"2e1ced15-ecff-4440-aab4-7a77bc13f586"},"timestamp":"2026-11-30T08:12:05.451Z"}
+[08:12:05.451] A(trader) <- {"type":"subscribed","payload":{"channel":"portfolio"},"timestamp":"2026-11-30T08:12:05.451Z"}
+[08:12:05.451] B(observer) <- {"type":"subscribed","payload":{"marketId":"2e1ced15-ecff-4440-aab4-7a77bc13f586"},"timestamp":"2026-11-30T08:12:05.451Z"}
+[08:12:05.952] REST -> POST /api/v1/orders/2e1ced15-ecff-4440-aab4-7a77bc13f586 {"side":"yes","action":"buy","price":0.55,"quantity":2}
+[08:12:05.997] REST <- 201 {"id":"af315181-09ec-48e4-a67c-79e156a187d6","status":"open","filledQuantity":0,"remainingQuantity":2,"price":0.55}
+[08:12:05.997] A(trader) <- {"type":"price_update","payload":{"type":"orderbook_update","marketId":"2e1ced15-ecff-4440-aab4-7a77bc13f586","orderBook":{"marketId":" …(+1232)
+[08:12:05.997] A(trader) <- {"type":"price_update","payload":{"type":"orderbook_update","marketId":"2e1ced15-ecff-4440-aab4-7a77bc13f586","orderBook":{"marketId":" …(+1232)
+[08:12:05.997] A(trader) <- {"type":"notification","payload":{"id":"9c950467-a7a6-4eaa-9990-5bac6f8c33cd","type":"order_filled","title":"Order filled","body":"YES  …(+357)
+[08:12:05.998] B(observer) <- {"type":"price_update","payload":{"type":"orderbook_update","marketId":"2e1ced15-ecff-4440-aab4-7a77bc13f586","orderBook":{"marketId":" …(+1232)
+[08:12:05.998] B(observer) <- {"type":"price_update","payload":{"type":"orderbook_update","marketId":"2e1ced15-ecff-4440-aab4-7a77bc13f586","orderBook":{"marketId":" …(+1232)
