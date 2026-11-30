@@ -57,6 +57,7 @@
 | 05: новые тесты раунда 2, BUG-12/13 не помечены (3 файла) | 30.11.2026 | 3 (2 failed) | 30 | 28 | **2** | 0 | 9,4 с | `05-round2-bugs-unmarked.log/.json` |
 | 06: финальный локальный, раунд 2, с покрытием | 30.11.2026 | 14 | 120 | 120 | 0 | 0 | 29,164 с | `06-final-run-round2.log/.json` |
 | 07: стабильность гонок, 10 повторов (concurrency + ЮKassa) | 30.11.2026 | 2 | 17 | 17 ×10 | 0 | 0 | — | `07-stability-race-10-runs.log` |
+| **CI раунда 2** (GitHub Actions, коммит `8bdd130`, [run 46388723735](https://github.com/ptmff/Wellex/actions/runs/46388723735)) | 30.11.2026 12:14–12:17 | 14 | 120 | 120 | 0 | 0 | 42,527 с | `08-ci-run-46388723735-jest-output.log` |
 
 10 падений в прогоне 01 вызваны реальными дефектами кода (раздел 6). Тесты под них не подгонялись. В финальной
 версии они помечены `it.failing('[BUG-xx] …')`: такой тест проходит, пока баг есть, и падает, когда баг
@@ -92,6 +93,15 @@ API (supertest + WebSocket) — 4 / 37.
 | common/guards.ts | 93,22 | 92,3 | 100 | 92,59 | 93,22 / 92,59 |
 | common/errors.ts | 100 | 86,66 | 100 | 100 | 100 / 100 |
 | common/middleware.ts | 100 | 90 | 100 | 100 | 100 / 100 |
+
+**CI раунда 2** ([run 46388723735](https://github.com/ptmff/Wellex/actions/runs/46388723735)): Statements 78,05 % (2134/2734),
+Branches **49,02 % (528/1077)**, Functions 77,43 % (278/359), Lines 81,84 % (2087/2550). С локальным прогоном 06
+совпадает всё, кроме одной ветки в `orderbook.service.ts` (171/303 в CI против 170/303 локально). Это ожидаемо:
+тесты гонок (T-45, T-46) не детерминированы по порядку, в CI получилось 14/6 и 12/8 раундов «отмена первой /
+исполнение первым», и одна редкая ветка сведения прошла только в CI. Сводка CI:
+`run-logs/08-ci-coverage-summary.json`. HTML-отчёт из CI — артефакт
+[`coverage-html-lcov-report`](https://github.com/ptmff/Wellex/actions/runs/46388723735/artifacts/15361498323)
+(хранится 30 дней), снимок его сводки: [`assets/coverage-summary-ci.png`](assets/coverage-summary-ci.png).
 
 Снимок HTML-отчёта (istanbul lcov-report, прогон 06): [`assets/coverage-summary-local-run06.png`](assets/coverage-summary-local-run06.png).
 Почти не покрыты модули с внешними зависимостями: `ingest/*` (Polymarket API), `bots/market-maker.service.ts`,
@@ -312,11 +322,12 @@ rate limit: off (RATE_LIMIT_MAX_REQUESTS=1000000000)
 
 ## 10. Иллюстрации (PNG)
 
-Все снимки сделаны с локального стенда раздела 9 (headless Chromium). Текст на снимках — неотредактированный
+Снимки API и WS сделаны с локального стенда раздела 9, снимки покрытия — с HTML-отчётов istanbul (headless Chromium). Текст на снимках — неотредактированный
 вывод команд, исходный текст лежит рядом в `.txt`. JWT в WS-логе заменён на `<JWT of test user>`.
 
 | Файл | Что на нём |
 |---|---|
+| [`assets/coverage-summary-ci.png`](assets/coverage-summary-ci.png) | Сводка HTML-отчёта покрытия **из CI** (артефакт `coverage-html-lcov-report` run 46388723735): 78,05 / 49,02 / 77,43 / 81,84 % |
 | [`assets/coverage-summary-local-run06.png`](assets/coverage-summary-local-run06.png) | Сводка istanbul lcov-report, прогон 06 (78,05 / 48,93 / 77,43 / 81,84 %) |
 | [`assets/api-market-orderbook.png`](assets/api-market-orderbook.png) | `curl` `GET /api/v1/markets/:id` и `GET /api/v1/orders/book/:id` (через `jq`) |
 | [`assets/ws-events-trade.png`](assets/ws-events-trade.png) | WebSocket-лог: клиент A (трейдер: auth, рынок, портфель) и B (наблюдатель). A делает пересекающийся BUY через REST: видны `notification` «Order filled», двойные `price_update` у обоих клиентов (BUG-09) и REST-ответ `status: open, filledQuantity: 0` при фактическом исполнении (BUG-13) |
