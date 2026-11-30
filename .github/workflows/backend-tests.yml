@@ -71,6 +71,25 @@ jobs:
         run: npx jest --coverage --ci 2>&1 | tee jest-output.log; exit ${PIPESTATUS[0]}
         shell: bash
 
+      - name: Coverage summary to the job page
+        if: always()
+        run: |
+          node -e '
+            const s = require("./coverage/coverage-summary.json");
+            const row = (n, m) => `| ${n} | ${m.statements.pct} | ${m.branches.pct} | ${m.functions.pct} | ${m.lines.pct} |`;
+            const out = ["### Backend coverage", "", "| File | Stmts % | Branch % | Funcs % | Lines % |", "|---|---|---|---|---|", row("**All files**", s.total)];
+            for (const [f, m] of Object.entries(s)) if (f !== "total") out.push(row(f.replace(/^.*\/backend\/src\//, "src/"), m));
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, out.join("\n") + "\n");
+          '
+
+      - name: Upload HTML coverage report (lcov-report)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-html-lcov-report
+          path: backend/coverage/lcov-report/
+          retention-days: 30
+
       - name: Upload coverage and log
         if: always()
         uses: actions/upload-artifact@v4

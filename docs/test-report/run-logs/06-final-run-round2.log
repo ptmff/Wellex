@@ -1,0 +1,244 @@
+# run 06: final local run round 2, full suite with coverage (2026-11-30 11:13 MSK, node v20.20.2)
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts (6.129 s)
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (670 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (159 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (157 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (268 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (163 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (155 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (753 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (646 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1264 ms)
+
+11:13:44 [[31merror[39m]: [31mUnhandled error select count(*) as "count" from "users" order by "created_at" desc limit $1 - column "users.created_at" must appear in the GROUP BY clause or be used in an aggregate function[39m
+{
+  "stack": "error: select count(*) as \"count\" from \"users\" order by \"created_at\" desc limit $1 - column \"users.created_at\" must appear in the GROUP BY clause or be used in an aggregate function\n    at parseErrorMessage (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:394:9)\n    at Parser.handlePacket (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:212:19)\n    at Parser.parse (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:105:30)\n    at Socket.<anonymous> (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/index.ts:7:48)\n    at Socket.emit (node:events:524:28)\n    at addChunk (node:internal/streams/readable:561:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)\n    at Socket.Readable.push (node:internal/streams/readable:392:5)\n    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)",
+  "requestId": "82a7723f-1b28-43ed-a118-3a8687f30f23",
+  "url": "/api/v1/admin/users?page=1&limit=10",
+  "method": "GET"
+}
+11:13:44 [[31merror[39m]: [31mRequest completed with server error[39m
+{
+  "method": "GET",
+  "url": "/api/v1/admin/users?page=1&limit=10",
+  "statusCode": 500,
+  "duration": 9,
+  "ip": "127.0.0.1",
+  "userId": "60200358-f1ce-4a37-a260-25140c186d81"
+}
+11:13:44 [[31merror[39m]: [31mUnhandled error select "o".*, "m"."title" as "market_title" from "orders" as "o" left join "markets" as "m" on "o"."market_id" = "m"."id" where "o"."id" = $1 limit $2 - invalid input syntax for type uuid: "not-a-uuid"[39m
+{
+  "stack": "error: select \"o\".*, \"m\".\"title\" as \"market_title\" from \"orders\" as \"o\" left join \"markets\" as \"m\" on \"o\".\"market_id\" = \"m\".\"id\" where \"o\".\"id\" = $1 limit $2 - invalid input syntax for type uuid: \"not-a-uuid\"\n    at parseErrorMessage (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:394:9)\n    at Parser.handlePacket (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:212:19)\n    at Parser.parse (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:105:30)\n    at Socket.<anonymous> (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/index.ts:7:48)\n    at Socket.emit (node:events:524:28)\n    at addChunk (node:internal/streams/readable:561:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)\n    at Socket.Readable.push (node:internal/streams/readable:392:5)\n    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)",
+  "requestId": "a01edb25-e06c-41c2-9063-c16decdca33e",
+  "url": "/api/v1/orders/not-a-uuid",
+  "method": "GET"
+}
+11:13:44 [[31merror[39m]: [31mRequest completed with server error[39m
+{
+  "method": "GET",
+  "url": "/api/v1/orders/not-a-uuid",
+  "statusCode": 500,
+  "duration": 4,
+  "ip": "127.0.0.1",
+  "userId": "092c0057-35cd-4aa4-9c83-88f1bd5aef46"
+}
+11:13:44 [[31merror[39m]: [31mUnhandled error select "m".*, "c"."name" as "category_name", "c"."slug" as "category_slug", "u"."username" as "creator_username", "u"."display_name" as "creator_display_name" from "markets" as "m" left join "market_categories" as "c" on "m"."category_id" = "c"."id" left join "users" as "u" on "m"."creator_id" = "u"."id" where "m"."id" = $1 limit $2 - invalid input syntax for type uuid: "not-a-uuid"[39m
+{
+  "stack": "error: select \"m\".*, \"c\".\"name\" as \"category_name\", \"c\".\"slug\" as \"category_slug\", \"u\".\"username\" as \"creator_username\", \"u\".\"display_name\" as \"creator_display_name\" from \"markets\" as \"m\" left join \"market_categories\" as \"c\" on \"m\".\"category_id\" = \"c\".\"id\" left join \"users\" as \"u\" on \"m\".\"creator_id\" = \"u\".\"id\" where \"m\".\"id\" = $1 limit $2 - invalid input syntax for type uuid: \"not-a-uuid\"\n    at parseErrorMessage (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:394:9)\n    at Parser.handlePacket (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:212:19)\n    at Parser.parse (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:105:30)\n    at Socket.<anonymous> (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/index.ts:7:48)\n    at Socket.emit (node:events:524:28)\n    at addChunk (node:internal/streams/readable:561:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)\n    at Socket.Readable.push (node:internal/streams/readable:392:5)\n    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)",
+  "requestId": "5e4d584a-7d68-4229-a668-41ed16e36032",
+  "url": "/api/v1/markets/not-a-uuid",
+  "method": "GET"
+}
+11:13:44 [[31merror[39m]: [31mRequest completed with server error[39m
+{
+  "method": "GET",
+  "url": "/api/v1/markets/not-a-uuid",
+  "statusCode": 500,
+  "duration": 2,
+  "ip": "127.0.0.1"
+}
+PASS integration test/api/trading-flow.api.test.ts
+  API — RBAC
+    ✓ POST /markets: user -> 403, moderator -> 201, anonymous -> 401 (171 ms)
+    ✓ PATCH /markets/:id by a regular user -> 403; by a moderator -> 200 (109 ms)
+    ✓ /admin/*: user -> 403; moderator may resolve markets but not manage users (admin only) (117 ms)
+    ✓ admin bans a user -> the banned user loses API access immediately (user cache invalidated) (108 ms)
+    ✓ [BUG-07] GET /admin/users (admin) returns the paginated user list (104 ms)
+  API — orders, trades, resolution, economy
+    ✓ limit order flow: place SELL + crossing BUY via API -> trade at maker price; GET /orders shows both filled (187 ms)
+    ✓ [BUG-13] POST /orders response of a crossing BUY reports the fill (status filled, filledQuantity 10) (168 ms)
+    ✓ order validation and ownership: price >= 1 -> 422, foreign order -> 403, cancel own order -> 200 (165 ms)
+    ✓ [BUG-08] malformed ids are client errors: GET /orders/not-a-uuid and GET /markets/not-a-uuid -> 4xx, not 500 (132 ms)
+    ✓ market trade via API: quote, then trade with slippage guard (positive and negative) (197 ms)
+    ✓ admin resolves a market via API -> winners are paid, market cache is invalidated (195 ms)
+    ✓ economy via API: daily bonus 200 then 429; ad session 201; purchase 201; /economy/me (187 ms)
+    ✓ GET /health and /health/detailed report database and redis as ok; unknown route -> 404 (131 ms)
+
+PASS integration test/api/realtime-ratelimit.api.test.ts
+  WebSocket /ws
+    ✓ greets a new client with a heartbeat containing clientId and answers ping (165 ms)
+    ✓ auth: invalid token -> error; portfolio subscription requires auth; valid token -> subscribed (154 ms)
+    ✓ market subscribers receive an orderbook price_update after an order is placed via the API (170 ms)
+    ✓ [BUG-09] each market event is delivered to a subscriber exactly once (960 ms)
+    ✓ unsubscribed clients stop receiving market events (686 ms)
+  Rate limiting
+    ✓ auth endpoints: 20 requests per 15 min per IP, the 21st gets 429 (160 ms)
+    ✓ trading endpoints: 30 requests per minute, the 31st gets 429 (188 ms)
+    ✓ [BUG-10] trading limiter is per user: another user is not throttled by the first user's 30 requests (245 ms)
+
+PASS integration test/api/auth.api.test.ts
+  API /auth
+    ✓ POST /register -> 201, returns token pair, creates balance 1000 WX and signup_bonus ledger entry (430 ms)
+    ✓ POST /register: duplicate email -> 409, weak password / no consent -> 422 (396 ms)
+    ✓ POST /login -> 200 with valid credentials; wrong password -> 401 INVALID_CREDENTIALS; unknown email -> 401 (113 ms)
+    ✓ 5 failed logins lock the account for 15 minutes: even the correct password is refused with ACCOUNT_LOCKED (122 ms)
+    ✓ suspended account cannot log in (403 ACCOUNT_SUSPENDED) (112 ms)
+    ✓ POST /refresh rotates tokens; reusing the old refresh token revokes the whole token family (121 ms)
+    ✓ refresh: missing token -> 400, random token -> 401, expired token -> 401 TOKEN_EXPIRED (114 ms)
+    ✓ [BUG-06] reuse detection still works when the opportunistic token clean-up has run (revoked tokens are not deleted) (307 ms)
+    ✓ GET /me requires a valid access token (none -> 401, garbage -> TOKEN_INVALID, expired -> TOKEN_EXPIRED) (103 ms)
+    ✓ POST /logout revokes the refresh token and drops the cached user (107 ms)
+    ✓ PATCH /password changes the password and revokes all refresh tokens (656 ms)
+
+PASS integration test/integration/orderbook.matching.test.ts
+  OrderBookService — limit orders, reservation, matching
+    ✓ BUY limit reserves qty*price*(1+0.5%) of cash and creates an open order (140 ms)
+    ✓ BUY limit with insufficient cash is rejected and nothing is written (112 ms)
+    ✓ SELL limit without shares is rejected (INSUFFICIENT_SHARES); with shares it reserves them (109 ms)
+    ✓ rejects orders on inactive / closed markets and invalid prices (186 ms)
+    ✓ crossing BUY taker fills at the maker (SELL) price; buyer gets the price-improvement refund; fees 0.5% each side go to the exchange (136 ms)
+    ✓ matching follows price-time priority and supports partial fills (133 ms)
+    ✓ non-crossing orders rest in the book; snapshot aggregates price levels, spread and mid price (193 ms)
+    ✓ a user never matches against his own resting order (self-trade prevention in limit matching) (126 ms)
+    ✓ BUY YES + BUY NO with prices summing to >= 1 mint a pair of shares backed by 1.0 collateral (124 ms)
+    ✓ [BUG-02] after a complementary fill the market YES price reflects what the YES buyer paid (between 0.55 and 0.60) (142 ms)
+    ✓ complementary BUY orders whose prices sum to < 1 do not match (121 ms)
+  OrderBookService — cancel and expiry
+    ✓ cancelling a BUY order releases exactly the reserved cash; second cancel fails (112 ms)
+    ✓ only the owner can cancel an order (403 FORBIDDEN), unknown order -> 404 (106 ms)
+    ✓ cancelling a partially filled BUY refunds only the unfilled remainder; filled order cannot be cancelled (137 ms)
+    ✓ cancelling a SELL order releases the reserved shares (132 ms)
+    ✓ expireStaleOrders() expires orders past expires_at and refunds them (107 ms)
+    ✓ expireDueMarkets() moves overdue active markets to "expired" and releases their resting orders (119 ms)
+    ✓ [BUG-01] order book snapshot reflects a newly placed order immediately (cache is invalidated on placeOrder) (111 ms)
+
+PASS integration test/api/read-endpoints.api.test.ts
+  API — read endpoints on a traded market
+    ✓ markets: list (filters, sorting), categories, details, stats (304 ms)
+    ✓ market comments: add (auth), list, delete by author; foreign delete -> 403 (282 ms)
+    ✓ users: profile, me, update profile, search, leaderboard (277 ms)
+    ✓ portfolio: summary, positions, trades, balance history, pnl (251 ms)
+    ✓ analytics: candles, price line, volume, platform metrics; candle aggregation job (278 ms)
+    ✓ activity feeds and notifications (order_filled for both sides) (268 ms)
+
+PASS integration test/integration/orderbook.market-trade.test.ts
+  OrderBookService — market trades and slippage
+    ✓ quote sweeps the book: budget 8 WX buys 10 @0.50 + the rest @0.60, fee included (166 ms)
+    ✓ market BUY whose average price deviates more than maxSlippage from expectedPrice is rejected and fully rolled back (132 ms)
+    ✓ market BUY within tolerance executes exactly as quoted (shares, cost, fee) and pays makers at their prices (130 ms)
+    ✓ market BUY: no liquidity -> INVALID_TRADE_AMOUNT; amount below minimum -> MIN_TRADE_AMOUNT; not enough cash -> INSUFFICIENT_BALANCE (122 ms)
+    ✓ market SELL fills against best bids, credits proceeds minus 0.5% and un-reserves the unfilled part (132 ms)
+    ✓ market SELL with more shares than owned is rejected (121 ms)
+    ✓ [BUG-03] a market BUY never fills against the same user's resting SELL order (no wash trades) (110 ms)
+    ✓ [BUG-04] market BUY where the budget is the binding constraint is executed (2 WX against an ask 10 @0.50) (128 ms)
+  OrderBookService — market resolution
+    ✓ YES outcome pays 1.0 WX per winning share from the collateral pool, zeroes positions and cancels resting orders (126 ms)
+    ✓ a market cannot be resolved twice (MARKET_ALREADY_RESOLVED); unknown market -> 404 (114 ms)
+    ✓ INVALID outcome refunds every participant his net principal (fees excluded) (139 ms)
+
+PASS unit test/unit/dto-wallet-auth.unit.test.ts
+  DTO validation (zod schemas from src)
+    ✓ PlaceLimitOrderDto: price strictly inside (0,1), positive quantity, enums (2 ms)
+    ✓ RegisterDto: email normalised to lower case, password policy, legal consent required (1 ms)
+    ✓ CreateMarketDto: market must close at least 1 hour from now (1 ms)
+  wallet / payment provider
+    ✓ assertHasCash throws InsufficientBalanceError only when available < required (8 ms)
+    ✓ mock payment provider succeeds instantly and is selected by PAYMENT_PROVIDER=mock
+  AuthService.verifyAccessToken
+    ✓ accepts tokens signed with JWT_ACCESS_SECRET and distinguishes expired / invalid tokens (10 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (115 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (65 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (92 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (98 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (97 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (54 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (53 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (52 ms)
+
+PASS integration test/integration/economy.test.ts
+  EconomyService — daily bonus
+    ✓ first claim credits DAILY_BONUS_AMOUNT (25 WX) with streak 1; second claim the same day is rejected (84 ms)
+    ✓ claiming on consecutive days increases the streak (51 ms)
+    ✓ concurrent claims are serialized: exactly one of 5 parallel requests succeeds (50 ms)
+  EconomyService — rewarded ad sessions
+    ✓ session is stored in Redis with TTL 600s; a premature claim is rejected without burning the session (45 ms)
+    ✓ after the minimum watch time the reward is credited once; the session cannot be reused (55 ms)
+    ✓ a session of another user is rejected with 403 (44 ms)
+    ✓ cooldown after a reward and the daily limit block new sessions (429) (52 ms)
+  EconomyService — purchases and wallet
+    ✓ mock provider purchase of "starter" credits 500 WX immediately; unknown package -> 404 (54 ms)
+    ✓ status aggregates balance, ad availability and daily bonus (51 ms)
+    ✓ creditWx / debitWx keep the ledger consistent and refuse invalid amounts (50 ms)
+
+PASS integration test/integration/portfolio.pnl.test.ts
+  PortfolioService — PnL
+    ✓ unrealized PnL = (current price - average price) * quantity, also in percent (135 ms)
+    ✓ portfolio is cached in Redis (pm:portfolio:portfolio:<userId>, TTL <= 10s) (109 ms)
+    ✓ [BUG-05] right after buying at the market price the total PnL equals only the paid fee (cost is not counted as a loss) (152 ms)
+    ✓ PnL summary: trading stats and resolution payouts after a resolved market (143 ms)
+    ✓ balance history is paginated and filterable by type (105 ms)
+
+PASS integration test/integration/cache.service.test.ts
+  CacheService on Redis
+    ✓ set/get/del with namespace prefix and TTL (56 ms)
+    ✓ getOrSet calls the fetcher only on a cache miss (39 ms)
+    ✓ delPattern removes all matching keys (35 ms)
+    ✓ distributed lock: second acquire fails until the owner releases it; a foreign token cannot release (33 ms)
+    ✓ sliding-window rate limit allows `limit` hits and blocks the next one (34 ms)
+    ✓ sorted-set helpers keep members ordered by score (37 ms)
+
+PASS unit test/unit/guards-middleware.unit.test.ts
+  common/guards — RBAC
+    ✓ requireRole uses the hierarchy user < moderator < admin (1 ms)
+    ✓ requireAdminKey compares the X-Admin-Key header with ADMIN_SECRET_KEY
+    ✓ requireOwnerOrAdmin lets the owner and admins through, rejects others (1 ms)
+  common/middleware
+    ✓ validate() replaces the source with parsed data or forwards a 422 ValidationError
+    ✓ sanitizeResponse() strips password_hash / email tokens recursively and serialises dates
+    ✓ requestId() attaches a UUID
+
+PASS unit test/unit/errors.unit.test.ts
+  common/errors
+    ✓ error classes carry code and HTTP status (7 ms)
+    ✓ errorHandler: ZodError -> 422 with field details (1 ms)
+    ✓ errorHandler: AppError keeps its status/code; PG unique violation -> 409; FK violation -> 400; unknown -> 500 (5 ms)
+
+
+=============================== Coverage summary ===============================
+Statements   : 78.05% ( 2134/2734 )
+Branches     : 48.93% ( 527/1077 )
+Functions    : 77.43% ( 278/359 )
+Lines        : 81.84% ( 2087/2550 )
+================================================================================
+Test Suites: 14 passed, 14 total
+Tests:       120 passed, 120 total
+Snapshots:   0 total
+Time:        29.164 s
+Ran all test suites in 2 projects.
+Test results written to: ../docs/test-report/run-logs/06-final-run-round2.json
+EXIT=0

@@ -1,0 +1,51 @@
+# run 07: stability of race tests, 10 repeats of concurrency + payments (2026-11-30 11:14 MSK)
+## repeat 1
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+    cancel-vs-full-fill interleavings: {"cancelledFirst":13,"filledFirst":7}
+Tests:       17 passed, 17 total
+Time:        6 s, estimated 8 s
+## repeat 2
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+    cancel-vs-full-fill interleavings: {"cancelledFirst":13,"filledFirst":7}
+Tests:       17 passed, 17 total
+Time:        6.155 s
+## repeat 3
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+    cancel-vs-full-fill interleavings: {"cancelledFirst":11,"filledFirst":9}
+Tests:       17 passed, 17 total
+Time:        6.09 s, estimated 7 s
+## repeat 4
+    cancel-vs-fill interleavings: {"cancelledFirst":11,"filledFirst":9}
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+Time:        6.36 s, estimated 7 s
+## repeat 5
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+Time:        5.861 s, estimated 7 s
+## repeat 6
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+    cancel-vs-full-fill interleavings: {"cancelledFirst":11,"filledFirst":9}
+Tests:       17 passed, 17 total
+Time:        6.1 s
+## repeat 7
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+Time:        6.014 s, estimated 7 s
+## repeat 8
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+Time:        5.937 s, estimated 6 s
+## repeat 9
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+Time:        6.115 s
+## repeat 10
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+Time:        6.138 s, estimated 7 s

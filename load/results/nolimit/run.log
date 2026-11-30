@@ -1,0 +1,13 @@
+nolimit GET /api/v1/markets c=10: 93870 req, 3128 rps, p50 2.948657 p95 4.466338 p99 6.002139 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit GET /api/v1/markets c=50: 101448 req, 3380.5 rps, p50 14.264886 p95 20.102575 p99 24.563135 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit GET /api/v1/markets c=100: 101624 req, 3386.3 rps, p50 28.351129 p95 37.476514 p99 47.794851 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit GET /api/v1/markets/:id c=10: 157868 req, 5262.3 rps, p50 1.706551 p95 3.094122 p99 4.211457 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit GET /api/v1/markets/:id c=50: 188744 req, 6289.4 rps, p50 7.342234 p95 11.168358 p99 16.75662 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit GET /api/v1/markets/:id c=100: 184332 req, 6142.4 rps, p50 15.664661 p95 20.723171 p99 27.900692 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit GET /api/v1/orders/book/:marketId c=10: 132697 req, 4421.8 rps, p50 1.88978 p95 3.59662 p99 7.809719 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit GET /api/v1/orders/book/:marketId c=50: 159980 req, 5330.9 rps, p50 8.667116 p95 13.142319 p99 22.6649 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit GET /api/v1/orders/book/:marketId c=100: 161998 req, 5390.9 rps, p50 17.190919 p95 24.334378 p99 56.287239 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit POST /api/v1/orders/:marketId c=10: 15548 req, 518.3 rps, p50 18.627918 p95 24.834693 p99 36.289921 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit POST /api/v1/orders/:marketId c=50: 14427 req, 480.7 rps, p50 99.975022 p95 134.442532 p99 162.610848 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+nolimit POST /api/v1/orders/:marketId c=100: 13386 req, 446.1 rps, p50 216.704765 p95 283.207452 p99 340.875987 ms, non2xx 0 (429: 0), errors 0, timeouts 0
+backend warnings/errors during the run: 23 log lines

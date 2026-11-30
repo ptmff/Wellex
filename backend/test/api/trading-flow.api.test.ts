@@ -117,6 +117,24 @@ describe('API — orders, trades, resolution, economy', () => {
     expect(portfolio.body.data.balance.available).toBeCloseTo(1000 - 5.5 * (1 + FEE), 6);
   });
 
+  // BUG-13: known defect, see docs/test-report/README.md. placeOrder() returns the row as it was
+  // inserted, before matching ran in the same transaction. it.failing passes while the bug exists.
+  it.failing('[BUG-13] POST /orders response of a crossing BUY reports the fill (status filled, filledQuantity 10)', async () => {
+    await createExchange(0);
+    const seller = await createUser();
+    const buyer = await createUser();
+    const marketId = await createMarket(seller.id);
+    await giveShares(seller.id, marketId, 'yes', 10);
+    await t.api().post(`${API}/orders/${marketId}`).set(bearer(seller.token)).send({ side: 'yes', action: 'sell', price: 0.55, quantity: 10 });
+
+    const buy = await t.api().post(`${API}/orders/${marketId}`).set(bearer(buyer.token)).send({ side: 'yes', action: 'buy', price: 0.6, quantity: 10 });
+    expect(buy.status).toBe(201);
+    // the order really is filled in the database ...
+    expect((await db('orders').where('id', buy.body.data.id).first()).status).toBe('filled');
+    // ... but the API answer still says "open, filled 0"
+    expect(buy.body.data).toMatchObject({ status: 'filled', filledQuantity: 10, remainingQuantity: 0 });
+  });
+
   it('order validation and ownership: price >= 1 -> 422, foreign order -> 403, cancel own order -> 200', async () => {
     const owner = await createUser();
     const other = await createUser();

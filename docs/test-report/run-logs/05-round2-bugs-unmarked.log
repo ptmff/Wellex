@@ -1,0 +1,153 @@
+# run 05: new round-2 tests with BUG-12/BUG-13 NOT marked as it.failing (2026-11-30 11:13 MSK, node v20.20.2)
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":13,"filledFirst":7}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+FAIL integration test/integration/concurrency.test.ts (5.928 s)
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (697 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (175 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (167 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (267 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (182 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (158 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (724 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (691 ms)
+    ✕ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1266 ms)
+
+  ● Cancellation (2c): reserve is returned exactly once, also under races › [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "select * from \"balances\" where \"user_id\" = $1 limit $2 for update - deadlock detected",
+    + ]
+
+      327 |     // whatever happened, the ledger must stay consistent (the loser is rolled back)
+      328 |     await assertLedgerInvariants(marketId);
+    > 329 |     expect(rejected(rs).map((r) => String(r.reason?.message ?? r.reason))).toEqual([]);
+          |                                                                            ^
+      330 |   });
+      331 | });
+      332 |
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:329:76)
+
+11:13:18 [[31merror[39m]: [31mUnhandled error select count(*) as "count" from "users" order by "created_at" desc limit $1 - column "users.created_at" must appear in the GROUP BY clause or be used in an aggregate function[39m
+{
+  "stack": "error: select count(*) as \"count\" from \"users\" order by \"created_at\" desc limit $1 - column \"users.created_at\" must appear in the GROUP BY clause or be used in an aggregate function\n    at parseErrorMessage (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:394:9)\n    at Parser.handlePacket (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:212:19)\n    at Parser.parse (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:105:30)\n    at Socket.<anonymous> (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/index.ts:7:48)\n    at Socket.emit (node:events:524:28)\n    at addChunk (node:internal/streams/readable:561:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)\n    at Socket.Readable.push (node:internal/streams/readable:392:5)\n    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)",
+  "requestId": "93182f03-a045-4071-a44f-e5bb70d3af8d",
+  "url": "/api/v1/admin/users?page=1&limit=10",
+  "method": "GET"
+}
+11:13:18 [[31merror[39m]: [31mRequest completed with server error[39m
+{
+  "method": "GET",
+  "url": "/api/v1/admin/users?page=1&limit=10",
+  "statusCode": 500,
+  "duration": 7,
+  "ip": "127.0.0.1",
+  "userId": "f4694b89-4f7d-4551-ba75-9a68f0497cdc"
+}
+11:13:19 [[31merror[39m]: [31mUnhandled error select "o".*, "m"."title" as "market_title" from "orders" as "o" left join "markets" as "m" on "o"."market_id" = "m"."id" where "o"."id" = $1 limit $2 - invalid input syntax for type uuid: "not-a-uuid"[39m
+{
+  "stack": "error: select \"o\".*, \"m\".\"title\" as \"market_title\" from \"orders\" as \"o\" left join \"markets\" as \"m\" on \"o\".\"market_id\" = \"m\".\"id\" where \"o\".\"id\" = $1 limit $2 - invalid input syntax for type uuid: \"not-a-uuid\"\n    at parseErrorMessage (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:394:9)\n    at Parser.handlePacket (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:212:19)\n    at Parser.parse (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:105:30)\n    at Socket.<anonymous> (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/index.ts:7:48)\n    at Socket.emit (node:events:524:28)\n    at addChunk (node:internal/streams/readable:561:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)\n    at Socket.Readable.push (node:internal/streams/readable:392:5)\n    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)",
+  "requestId": "57f42ee2-126f-49ae-ab3e-b47cf2bf19af",
+  "url": "/api/v1/orders/not-a-uuid",
+  "method": "GET"
+}
+11:13:19 [[31merror[39m]: [31mRequest completed with server error[39m
+{
+  "method": "GET",
+  "url": "/api/v1/orders/not-a-uuid",
+  "statusCode": 500,
+  "duration": 4,
+  "ip": "127.0.0.1",
+  "userId": "0c088241-06b8-485b-a9d9-7a8c7b17f8b2"
+}
+11:13:19 [[31merror[39m]: [31mUnhandled error select "m".*, "c"."name" as "category_name", "c"."slug" as "category_slug", "u"."username" as "creator_username", "u"."display_name" as "creator_display_name" from "markets" as "m" left join "market_categories" as "c" on "m"."category_id" = "c"."id" left join "users" as "u" on "m"."creator_id" = "u"."id" where "m"."id" = $1 limit $2 - invalid input syntax for type uuid: "not-a-uuid"[39m
+{
+  "stack": "error: select \"m\".*, \"c\".\"name\" as \"category_name\", \"c\".\"slug\" as \"category_slug\", \"u\".\"username\" as \"creator_username\", \"u\".\"display_name\" as \"creator_display_name\" from \"markets\" as \"m\" left join \"market_categories\" as \"c\" on \"m\".\"category_id\" = \"c\".\"id\" left join \"users\" as \"u\" on \"m\".\"creator_id\" = \"u\".\"id\" where \"m\".\"id\" = $1 limit $2 - invalid input syntax for type uuid: \"not-a-uuid\"\n    at parseErrorMessage (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:394:9)\n    at Parser.handlePacket (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:212:19)\n    at Parser.parse (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:105:30)\n    at Socket.<anonymous> (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/index.ts:7:48)\n    at Socket.emit (node:events:524:28)\n    at addChunk (node:internal/streams/readable:561:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:512:3)\n    at Socket.Readable.push (node:internal/streams/readable:392:5)\n    at TCP.onStreamRead (node:internal/stream_base_commons:191:23)",
+  "requestId": "cc7af2ec-5c7e-4bcf-9e1b-874432c8b0ad",
+  "url": "/api/v1/markets/not-a-uuid",
+  "method": "GET"
+}
+11:13:19 [[31merror[39m]: [31mRequest completed with server error[39m
+{
+  "method": "GET",
+  "url": "/api/v1/markets/not-a-uuid",
+  "statusCode": 500,
+  "duration": 2,
+  "ip": "127.0.0.1"
+}
+FAIL integration test/api/trading-flow.api.test.ts
+  API — RBAC
+    ✓ POST /markets: user -> 403, moderator -> 201, anonymous -> 401 (186 ms)
+    ✓ PATCH /markets/:id by a regular user -> 403; by a moderator -> 200 (118 ms)
+    ✓ /admin/*: user -> 403; moderator may resolve markets but not manage users (admin only) (128 ms)
+    ✓ admin bans a user -> the banned user loses API access immediately (user cache invalidated) (141 ms)
+    ✓ [BUG-07] GET /admin/users (admin) returns the paginated user list (122 ms)
+  API — orders, trades, resolution, economy
+    ✓ limit order flow: place SELL + crossing BUY via API -> trade at maker price; GET /orders shows both filled (193 ms)
+    ✕ [BUG-13] POST /orders response of a crossing BUY reports the fill (status filled, filledQuantity 10) (173 ms)
+    ✓ order validation and ownership: price >= 1 -> 422, foreign order -> 403, cancel own order -> 200 (163 ms)
+    ✓ [BUG-08] malformed ids are client errors: GET /orders/not-a-uuid and GET /markets/not-a-uuid -> 4xx, not 500 (141 ms)
+    ✓ market trade via API: quote, then trade with slippage guard (positive and negative) (202 ms)
+    ✓ admin resolves a market via API -> winners are paid, market cache is invalidated (181 ms)
+    ✓ economy via API: daily bonus 200 then 429; ad session 201; purchase 201; /economy/me (168 ms)
+    ✓ GET /health and /health/detailed report database and redis as ok; unknown route -> 404 (137 ms)
+
+  ● API — orders, trades, resolution, economy › [BUG-13] POST /orders response of a crossing BUY reports the fill (status filled, filledQuantity 10)
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 3
+    + Received  + 3
+
+      Object {
+    -   "filledQuantity": 10,
+    -   "remainingQuantity": 0,
+    -   "status": "filled",
+    +   "filledQuantity": 0,
+    +   "remainingQuantity": 10,
+    +   "status": "open",
+      }
+
+      133 |     expect((await db('orders').where('id', buy.body.data.id).first()).status).toBe('filled');
+      134 |     // ... but the API answer still says "open, filled 0"
+    > 135 |     expect(buy.body.data).toMatchObject({ status: 'filled', filledQuantity: 10, remainingQuantity: 0 });
+          |                           ^
+      136 |   });
+      137 |
+      138 |   it('order validation and ownership: price >= 1 -> 422, foreign order -> 403, cancel own order -> 200', async () => {
+
+      at Object.<anonymous> (test/api/trading-flow.api.test.ts:135:27)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (101 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (65 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (100 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (100 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (86 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (50 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (57 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (61 ms)
+
+Test Suites: 2 failed, 1 passed, 3 total
+Tests:       2 failed, 28 passed, 30 total
+Snapshots:   0 total
+Time:        9.4 s, estimated 11 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts|test\/api\/trading-flow.api.test.ts/i.
+Test results written to: ../docs/test-report/run-logs/05-round2-bugs-unmarked.json

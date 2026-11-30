@@ -1,0 +1,20 @@
+date: 2026-11-30T10:54:41+03:00
+os: Debian GNU/Linux 13 (trixie), kernel 6.12.113+ x86_64
+cpu: Intel(R) Xeon(R) Processor, 8 vCPU
+ram: 15Gi total, 4.0Gi available at start
+virtualization: container-other
+node: v20.20.2
+postgres: PostgreSQL 16.16 (Debian 16.16-1.pgdg13+1) on x86_64-pc-linux-gnu
+redis: v=8.0.2
+autocannon: 8.0.0
+load generator: same machine as backend/PG/Redis (loopback 127.0.0.1)
+other processes on the shared machine (top by CPU):
+%CPU   RSS COMMAND
+76.5 130172 node
+36.4 640388 node
+11.3  7488 pod-daemon
+10.3 29656 postgres
+ 5.7 38004 postgres
+ 5.1 125392 Wms.Api
+ 4.8 91904 node
+rate limit: off (RATE_LIMIT_MAX_REQUESTS=1000000000)

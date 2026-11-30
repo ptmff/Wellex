@@ -1,0 +1,12 @@
+{
+  "name": "wellex-load",
+  "private": true,
+  "description": "Load tests for the Wellex backend (local stand only, never production)",
+  "scripts": {
+    "seed": "node seed.js",
+    "load": "node run-load.js"
+  },
+  "dependencies": {
+    "autocannon": "^8.0.0"
+  }
+}
