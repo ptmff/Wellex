@@ -1,8 +1,10 @@
 # Отчёт о тестировании бэкенда Wellex
 
-Ветка `tests/full-suite`. Раунд 1 (25.11.2026): unit/integration/API-тесты, CI. Раунд 2 (30.11.2026, по замечаниям
-преподавателя): конкурентность, идемпотентность webhook ЮKassa, гонки отмены, нагрузочный тест, иллюстрации
-(разделы 9–10). Код приложения (`src/`) во втором раунде не менялся. Все цифры ниже взяты из реальных прогонов; логи и JSON-отчёты Jest лежат в
+Ветка `tests/full-suite` влита в `main` 01.12.2026 (merge PR #1, коммит `f917271`). Раунд 1 (25.11.2026):
+unit/integration/API-тесты, CI. Раунд 2 (30.11.2026, по замечаниям преподавателя): конкурентность, идемпотентность
+webhook ЮKassa, гонки отмены, нагрузочный тест, иллюстрации (разделы 9–10). Раунд 3 (01.12.2026): слияние в `main`,
+10 повторов тестов гонок, тесты FR-04 (каталог рынков), FR-15 (свечи OHLC) и FR-13 (импорт + маркет-мейкеры).
+Код приложения (`src/`) после раунда 1 не менялся. Все цифры ниже взяты из реальных прогонов; логи и JSON-отчёты Jest лежат в
 [`run-logs/`](run-logs/). Прогоны выполнялись на изолированном тестовом стенде (не на проде wellex.fun):
 отдельная тестовая БД `prediction_market_test` и Redis DB 15.
 
@@ -43,6 +45,11 @@
   `backend/test/api/payments.yookassa.api.test.ts` (webhook ЮKassa, 8 тестов), тест BUG-13 в
   `trading-flow.api.test.ts`; нагрузочные скрипты `load/`; инструменты иллюстраций `docs/test-report/tools/`;
   в CI добавлены таблица покрытия на странице job и отдельный артефакт `coverage-html-lcov-report`.
+* Раунд 3: `scripts/repeat-race-tests.sh` и job `race-repeat` по `workflow_dispatch` (10 повторов 17 тестов
+  concurrency + ЮKassa); `markets-catalog.api.test.ts` (FR-04), `candles.api.test.ts` (FR-15),
+  `ingest-bots.test.ts` и `polymarket.client.unit.test.ts` (FR-13). Критерий приёмки импорта в документах
+  репозитория не сформулирован — использовались правила из `IngestService.importOne` / `importActiveMarkets`
+  и `MarketMakerService` (перечислены в шапке `ingest-bots.test.ts` и в T-68…T-75).
 
 ## 3. Итоги прогонов
 
@@ -69,14 +76,25 @@
 Состав (прогон 02): unit — 3 набора / 15 тестов; integration (сервисы на реальных Postgres+Redis) — 5 / 50;
 API (supertest + WebSocket) — 4 / 37.
 
-## 4. Покрытие (прогон 06, раунд 2, `src/**`, без `main.ts` и сидов)
+## 4. Покрытие (`src/**`, без `main.ts` и сидов)
 
-| Метрика | Раунд 2 (прогон 06) | Раунд 1 (прогон 02 и CI) |
+| Метрика | После FR-04/15/13 (прогон 10, локально) | CI на main, merge PR #1 (run 46638645636) | Раунд 2 (прогон 06) | Раунд 1 |
+|---|---|---|---|---|
+| Statements | **87,34 %** (2388/2734) | 78,05 % (2134/2734) | 78,05 % (2134/2734) | 74,35 % (2033/2734) |
+| Branches | **58,96 %** (635/1077) | 49,02 % (528/1077) | 48,93 % (527/1077) | 44,66 % (481/1077) |
+| Functions | **89,97 %** (323/359) | 77,43 % (278/359) | 77,43 % (278/359) | 73,53 % (264/359) |
+| Lines | **90,15 %** (2299/2550) | 81,84 % (2087/2550) | 81,84 % (2087/2550) | 78,15 % (1993/2550) |
+
+Покрытие ingest и bots до и после тестов FR-13 (CI merge vs прогон 10):
+
+| Файл | До: Stmts / Branch / Funcs / Lines | После: Stmts / Branch / Funcs / Lines |
 |---|---|---|
-| Statements | **78,05 %** (2134/2734) | 74,35 % (2033/2734) |
-| Branches | **48,93 %** (527/1077) | 44,66 % (481/1077) |
-| Functions | **77,43 %** (278/359) | 73,53 % (264/359) |
-| Lines | **81,84 %** (2087/2550) | 78,15 % (1993/2550) |
+| `modules/ingest/ingest.service.ts` | 7,28 / 0 / 4,76 / 8,46 | **90,06 / 61,9 / 100 / 92,3** |
+| `modules/ingest/polymarket.client.ts` | 9,41 / 0 / 0 / 12,5 | **96,47 / 86,11 / 94,11 / 100** |
+| `modules/ingest` (модуль) | 8,05 / 0 / 2,63 / 9,79 | **92,37 / 69,16 / 97,36 / 94,84** |
+| `modules/bots/market-maker.service.ts` | 19,29 / 12,5 / 25 / 21,15 | **91,22 / 75 / 100 / 92,3** |
+
+Сводка после FR: `run-logs/10-coverage-summary-after-fr.json`, снимок: [`assets/coverage-summary-after-fr.png`](assets/coverage-summary-after-fr.png).
 
 | Ключевой файл | Stmts | Branch | Funcs | Lines | Раунд 1: Stmts / Lines |
 |---|---|---|---|---|---|
@@ -104,9 +122,9 @@ Branches **49,02 % (528/1077)**, Functions 77,43 % (278/359), Lines 81,84 % (208
 (хранится 30 дней), снимок его сводки: [`assets/coverage-summary-ci.png`](assets/coverage-summary-ci.png).
 
 Снимок HTML-отчёта (istanbul lcov-report, прогон 06): [`assets/coverage-summary-local-run06.png`](assets/coverage-summary-local-run06.png).
-Почти не покрыты модули с внешними зависимостями: `ingest/*` (Polymarket API), `bots/market-maker.service.ts`,
-`analytics.service.ts` (агрегация свечей), а также `queue/` и `jobs/`, которые в тестовом режиме не запускаются.
-Полный список: `run-logs/06-coverage-summary.json` (раунд 1: `02-coverage-summary.json`).
+После раунда 3 ingest, bots и агрегация свечей покрыты тестами FR-13/FR-15 (см. таблицу выше). Почти не покрыты
+по-прежнему `queue/` и `jobs/`, которые в тестовом режиме не запускаются.
+Полный список: `run-logs/10-coverage-summary-after-fr.json` (ранее: `08-ci-coverage-summary.json`, `06-coverage-summary.json`).
 
 ## 5. Функциональные тест-кейсы
 
@@ -185,6 +203,34 @@ Branches **49,02 % (528/1077)**, Functions 77,43 % (278/359), Lines 81,84 % (208
 | T-55 | ЮKassa (негатив) | ЮKassa сообщает сумму 1,00 ₽ вместо 49,00 | Webhook | Покупка `failed`, WX не начислены | Пройден |
 | T-56 | ЮKassa (негатив) | Платёж отменён / неизвестный id / мусор в теле | Webhook | `failed` без начисления / 400 / 400 | Пройден |
 
+| T-57 | FR-04 каталог | 4 активных/resolved рынка, 2 скрытых (paused, pending) | `GET /markets` без status | Только active+resolved (4), мета пагинации, у карточки title, prices, stats, category, tags, isFeatured, closesAt | Пройден |
+| T-58 | FR-04 фильтры | Те же рынки, разные категории / featured / тег | `status=paused / pending / resolved`, `categoryId`, `featured=true`, `tag=crypto` | Каждый фильтр возвращает только подходящие рынки | Пройден |
+| T-59 | FR-04 поиск | Рынки с отличимыми английскими словами в title/description | `GET /markets?search=Zimbabwe`, `search=hashrate`, `search=unobtaniumxyz` | 1 попадание / 1 попадание / пустой список | Пройден |
+| T-60 | FR-04 пагинация | 4 рынка, `sortBy=volume_total&sortOrder=desc` | `limit=2, page=1 / 2 / 3` | page1: 300 и 200; page2: 100 и 50; page3 пустая; total=4, totalPages=2, без пересечения | Пройден |
+| T-61 | FR-04 карточка | Известный рынок и несуществующий UUID | `GET /markets/:id` | 200: title, description, resolutionCriteria, prices, stats, category, creator, tags, closesAt; неизвестный id → 404 | Пройден |
+| T-62 | FR-04 категории | 2 активные и 1 неактивная категория | `GET /markets/categories` | Только активные (politics, crypto), archived нет | Пройден |
+| T-63 | FR-04 валидация | — | `limit=101`, `sortBy=popularity`, `categoryId=not-a-uuid` | 422 | Пройден |
+| T-64 | FR-15 свечи | Три сделки YES @0,40, @0,70, @0,55 | `GET /analytics/markets/:id/candles?resolution=` для 1m, 5m, 15m, 1h, 4h, 1d, 1w | 200, ≥1 свеча на каждый интервал; high ≥ 0,70, low ≤ 0,40, volume и tradeCount > 0, high≥open/close≥low | Пройден |
+| T-65 | FR-15 агрегация | 5 тиков в двух часовых корзинах (0,30/0,80/0,50 и 0,55/0,60) | `getCandles` 1h, 1m, 4h/1d/1w | 1h: O/H/L/C и объёмы как у тиков; 1m: 5 свечей; 4h/1d/1w: high 0,80, low 0,30 | Пройден |
+| T-66 | FR-15 окно и pre-agg | Два часовых тика | `from`/`to` на второй час; затем `aggregateCandles('1h')` и повторный запрос | В окне 1 свеча; в `price_candles` те же OHLC, что из raw | Пройден |
+| T-67 | FR-15 негатив | Несуществующий рынок | `candles?resolution=1h` и `resolution=2h` | 200 и `[]`; 422 | Пройден |
+| T-68 | FR-13 импорт | `bot_ingest` + MM-боты + категории; Gamma-заглушка, бинарный Yes/No, close > 1 ч | `runDailySync()` | imported=1, ordersPlaced>0; рынок `active`, source=polymarket, категория crypto, https-картинка, описание/критерии ≥20 символов, цена 0,62 | Пройден |
+| T-69 | FR-13 фильтры импорта | Non-binary, closed, archived, close < 1 ч, нет даты; плюс событие volume24hr>100000 с `javascript:` картинкой | `runDailySync()` | imported=1 (только «горячее» событие, featured, image_url=null, категория politics); 3 отсеянных до importOne; skipped=2 (soon и без даты) | Пройден |
+| T-70 | FR-13 идемпотентность | Уже импортированный external_id | Повторный `runDailySync()` | imported=0, в БД по-прежнему 1 строка | Пройден |
+| T-71 | FR-13 без ingest-бота | Нет пользователя `bot_ingest` | `runDailySync()` | imported=skipped=resolved=ordersPlaced=0, Gamma-клиент не вызывается | Пройден |
+| T-72 | FR-13 маркет-мейкер | 3 бота `bot_mm_*` с балансом, рынок @0,50 | `seedMarket` затем `requoteMarket(..., 0,70)` | 12 заявок (3×4), ask YES > 0,50; после requote 12 новых заявок, ask YES > 0,70 | Пройден |
+| T-73 | FR-13 синхронизация цены | Импортированный рынок @0,50 с книгой MM | `syncLivePrices` при Δ=0,005, затем при 0,71 | Малый тик: updated=0; большой: updated=1, requoted>0, current_yes_price и price_history = 0,71 | Пройден |
+| T-74 | FR-13 авторезолв | Локальный рынок polymarket, у держателя 10 YES | `runIntradaySync()` при `winner=Yes` | status=resolved, outcome=yes, баланс держателя ≥ 10 WX | Пройден |
+| T-75 | FR-13 без MM-ботов | Нет `bot_mm_*` | `seedMarket` | 0 заявок | Пройден |
+| T-76 | FR-13 helpers | — | `isBinaryYesNo` для Yes/No, 3 исходов, не-json | true только для пары Yes/No | Пройден |
+| T-77 | FR-13 helpers | — | `impliedYesPrice` / `parseOutcomePrices`, clamp [0,01; 0,99] | Берётся слот Yes, clamp, мусор → 0,5 | Пройден |
+| T-78 | FR-13 helpers | — | `resolvedOutcome` по winner/outcome и по ценам закрытого рынка | yes/no/null в соответствии с правилами клиента | Пройден |
+| T-79 | FR-13 Gamma-клиент | `fetch` заглушён | `listActiveEvents`, `getMarketsByIds([])`, пакет id, HTTP 500 | query active/closed/limit/order верные; пустой список без запроса; дубликаты id схлопываются; 500 → ошибка | Пройден |
+
+В репозитории нет текста требования FR-13 (ни `FR-13`, ни отдельного критерия приёмки импорта в docs/README).
+В T-68…T-75 использованы правила из кода `IngestService` и `MarketMakerService`, перечисленные в комментарии
+к `backend/test/integration/ingest-bots.test.ts`. Клиент Gamma в этих тестах заглушён: сеть и prod не вызываются.
+
 Как проверялась ЮKassa: интеграция в коде есть (`payment.yookassa.ts`, `POST /api/v1/economy/webhooks/yookassa`).
 В тестах используется настоящий `YooKassaPaymentProvider` и настоящий роутер; подменены только HTTP-ответы
 `api.yookassa.ru` (in-memory заглушка `POST /payments`, `GET /payments/:id`), без сети и денег. IP-фильтр
@@ -210,6 +256,8 @@ Branches **49,02 % (528/1077)**, Functions 77,43 % (278/359), Lines 81,84 % (208
 | BUG-11 | `ws.service.ts:257` | Дубликат Redis-соединения для pub/sub не сохраняется и не закрывается в `shutdown()` | Соединение утекает при остановке. Тестовый хелпер закрывает его сам |
 | BUG-12 | `orderbook.service.ts`: `placeOrder` (:158 баланс → :364 ордера) и `cancelOrder` (:1929 ордер → :1960 баланс) | Обратный порядок блокировок. `placeOrder` держит строку баланса и ждёт ордера пользователя при сведении (в том числе свои: самосделка отсекается только после `FOR UPDATE`), `cancelOrder` держит ордер и ждёт баланс | Отмена своего ордера и новая заявка того же пользователя одновременно → PostgreSQL `deadlock detected`, одна операция падает (через API это 500). Тест делает гонку детерминированной задержкой шага сведения; без задержки дедлок поймался в 1 из 10 раундов при отладке. Данные не портятся: транзакция откатывается |
 | BUG-13 | `orderbook.service.ts:240` | `placeOrder` возвращает строку ордера в виде, в каком её вставили, до сведения в той же транзакции | Ответ `POST /orders` на пересекающуюся заявку: `status: open, filledQuantity: 0`, хотя ордер уже исполнен (видно и на скриншоте WS-лога, раздел 10) |
+| BUG-14 | `ingest.service.ts` (`padText`) | Fallback дописывается один раз и может оставить строку короче минимума (10 для title) | Вопрос `Hi` становится `Hi event` (8 символов) и всё равно вставляется: ingest обходит `CreateMarketDto`. Тест `it.failing` |
+| BUG-15 | `markets.service.ts` (`ListMarketsDto.featured: z.coerce.boolean()`) | `z.coerce.boolean()` для строки `"false"` даёт `true` (`Boolean("false") === true`) | `GET /markets?featured=false` возвращает только featured-рынки, а не остальные. Тест `it.failing` |
 
 Наблюдения раунда 2 без отдельного теста: (1) при минте пары YES + NO, если сумма цен больше 1, разница
 (спред) целиком уходит счёту `exchange`, а не возвращается покупателю. Так задумано в коде
@@ -331,6 +379,10 @@ rate limit: off (RATE_LIMIT_MAX_REQUESTS=1000000000)
 | [`assets/coverage-summary-local-run06.png`](assets/coverage-summary-local-run06.png) | Сводка istanbul lcov-report, прогон 06 (78,05 / 48,93 / 77,43 / 81,84 %) |
 | [`assets/api-market-orderbook.png`](assets/api-market-orderbook.png) | `curl` `GET /api/v1/markets/:id` и `GET /api/v1/orders/book/:id` (через `jq`) |
 | [`assets/ws-events-trade.png`](assets/ws-events-trade.png) | WebSocket-лог: клиент A (трейдер: auth, рынок, портфель) и B (наблюдатель). A делает пересекающийся BUY через REST: видны `notification` «Order filled», двойные `price_update` у обоих клиентов (BUG-09) и REST-ответ `status: open, filledQuantity: 0` при фактическом исполнении (BUG-13) |
+| [`assets/ci-run-main-46638645636.png`](assets/ci-run-main-46638645636.png) | Страница GitHub Actions прогона на `main` после merge PR #1: зелёный статус Success, job `test`, SHA `f917271`, 2m 34s |
+| [`assets/jest-120-passed-main.png`](assets/jest-120-passed-main.png) | Неотредактированный итог Jest этого прогона: `Tests: 120 passed, 120 total`, покрытие 78,05 / 49,02 / 77,43 / 81,84 % |
+| [`assets/race-10-repeat-summary.png`](assets/race-10-repeat-summary.png) | 10 повторов 17 тестов гонок (concurrency + ЮKassa): каждый повтор `17 passed`, итог `passed: 10  failed: 0` |
+| [`assets/coverage-summary-after-fr.png`](assets/coverage-summary-after-fr.png) | Сводка покрытия после тестов FR-04/15/13 (прогон 10): 87,34 / 58,96 / 89,97 / 90,15 %, 145 passed |
 
 Скрипты: `docs/test-report/tools/capture-api.sh`, `capture-ws.js`, `render-terminal.js`.
 
@@ -349,6 +401,9 @@ npm run typecheck:test
 npx jest --coverage --ci            # всё: unit + integration + API
 npm run test:unit                   # только unit (без БД)
 npm run test:integration            # только Postgres/Redis
+# 10 повторов тестов гонок (17 кейсов: concurrency + ЮKassa):
+#   ../scripts/repeat-race-tests.sh
+# В CI: Actions → Backend tests → Run workflow (job race-repeat)
 ```
 
 Нагрузочный тест (только локальный стенд):
@@ -371,14 +426,18 @@ node make-report.js         # load/results/RESULTS.md из JSON
 backend/test/
   setup/      env.ts (тестовое окружение), global-setup.ts (миграция), integration.ts (очистка БД/Redis)
   helpers/    db.ts (фабрики пользователей/рынков/позиций), services.ts, app.ts (supertest + WS)
-  unit/       errors, guards+middleware, DTO+wallet+JWT                        — 15 тестов
+  unit/       errors, guards+middleware, DTO+wallet+JWT, polymarket.client (FR-13) — 19 тестов
   integration/orderbook.matching, orderbook.market-trade, portfolio.pnl,
-              economy, cache.service, concurrency (раунд 2, 9)                  — 59 тестов
+              economy, cache.service, concurrency (раунд 2, 9),
+              ingest-bots (FR-13, 9)                                             — 68 тестов
   api/        auth, trading-flow (RBAC, ордера, сделки, resolve, экономика, кэш, BUG-13),
               realtime-ratelimit (WebSocket, rate limit), read-endpoints,
-              payments.yookassa (раунд 2, 8)                                    — 46 тестов
+              payments.yookassa (раунд 2, 8),
+              markets-catalog (FR-04, 8), candles (FR-15, 4)                     — 58 тестов
 load/         start-backend.sh, seed.js, run-load.js, run-all.sh, make-report.js, machine-info.sh, results/
+scripts/      repeat-race-tests.sh (10 повторов concurrency + ЮKassa)
 docs/test-report/tools/  capture-api.sh, capture-ws.js, render-terminal.js
 ```
 
 Итого раунд 2: 14 наборов, 120 тестов (unit 15, integration 59, API 46).
+Итого раунд 3: 18 наборов, 145 тестов (unit 19, integration 68, API 58), включая 2 `it.failing` (BUG-14, BUG-15).
