@@ -1,0 +1,72 @@
+$ curl -s http://127.0.0.1:3100/api/v1/markets/2e1ced15-ecff-4440-aab4-7a77bc13f586 | jq '.data | {id,title,status,prices,stats,closesAt,creator}'
+{
+  "id": "2e1ced15-ecff-4440-aab4-7a77bc13f586",
+  "title": "Load test market #1: will the stand survive?",
+  "status": "active",
+  "prices": {
+    "yes": 0.5,
+    "no": 0.5
+  },
+  "stats": {
+    "volume24h": 0,
+    "volumeTotal": 0,
+    "tradeCount": 0,
+    "liquidityTotal": 1500
+  },
+  "closesAt": "2026-12-30T08:11:19.273Z",
+  "creator": {
+    "username": "admin",
+    "displayName": "Admin"
+  }
+}
+$ curl -s http://127.0.0.1:3100/api/v1/orders/book/2e1ced15-ecff-4440-aab4-7a77bc13f586 | jq '.data | {marketId, yesBids: .yesBids[:4], yesAsks: .yesAsks[:4], spread, midPrice}'
+{
+  "marketId": "2e1ced15-ecff-4440-aab4-7a77bc13f586",
+  "yesBids": [
+    {
+      "price": 0.47,
+      "quantity": 80,
+      "orderCount": 1
+    },
+    {
+      "price": 0.45,
+      "quantity": 120,
+      "orderCount": 1
+    },
+    {
+      "price": 0.42,
+      "quantity": 160,
+      "orderCount": 1
+    },
+    {
+      "price": 0.34,
+      "quantity": 10,
+      "orderCount": 1
+    }
+  ],
+  "yesAsks": [
+    {
+      "price": 0.53,
+      "quantity": 80,
+      "orderCount": 1
+    },
+    {
+      "price": 0.55,
+      "quantity": 120,
+      "orderCount": 1
+    },
+    {
+      "price": 0.58,
+      "quantity": 160,
+      "orderCount": 1
+    }
+  ],
+  "spread": {
+    "yes": 0.06000000000000005,
+    "no": 0.06000000000000005
+  },
+  "midPrice": {
+    "yes": 0.5,
+    "no": 0.5
+  }
+}
