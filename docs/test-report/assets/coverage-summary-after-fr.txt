@@ -1,0 +1,78 @@
+$ npx jest --coverage --ci
+# local box run after FR-04 / FR-15 / FR-13 tests, 2026-12-01 14:48 Europe/Moscow (UTC+3)
+# env: Postgres 127.0.0.1:5433 / prediction_market_test, Redis 6379
+# same suite that will run in CI on main after this commit
+
+File                          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                                                         
+------------------------------|---------|----------|---------|---------|-----------------------------------------------------------------------------------------------------------
+All files                     |   87.34 |    58.96 |   89.97 |   90.15 |                                                                                                           
+ src                          |      96 |       50 |   81.81 |      96 |                                                                                                           
+  app.ts                      |      96 |       50 |   81.81 |      96 | 73,98,172-173                                                                                             
+ src/common                   |    97.7 |    87.23 |     100 |    97.6 |                                                                                                           
+  errors.ts                   |     100 |    86.66 |     100 |     100 | 57,240                                                                                                    
+  guards.ts                   |   93.22 |     92.3 |     100 |   92.59 | 30,49,64,100                                                                                              
+  legal.constants.ts          |     100 |      100 |     100 |     100 |                                                                                                           
+  logger.ts                   |   96.29 |    77.77 |     100 |   96.29 | 32                                                                                                        
+  middleware.ts               |     100 |       90 |     100 |     100 | 17                                                                                                        
+ src/config                   |   69.23 |    42.85 |     100 |      68 |                                                                                                           
+  index.ts                    |   69.23 |    42.85 |     100 |      68 | 93,100-108,119-121                                                                                        
+ src/database                 |   88.88 |       50 |     100 |   88.88 |                                                                                                           
+  connection.ts               |   88.88 |       50 |     100 |   88.88 | 35-36                                                                                                     
+ src/infrastructure/metrics   |    92.3 |    66.66 |      60 |    92.3 |                                                                                                           
+  prometheus.ts               |    92.3 |    66.66 |      60 |    92.3 | 91,95                                                                                                     
+ src/infrastructure/redis     |   77.63 |    73.33 |   72.22 |      80 |                                                                                                           
+  cache.service.ts            |   77.63 |    73.33 |   72.22 |      80 | 11-17,49-50,63,71,82,135,142-145                                                                          
+ src/infrastructure/websocket |   79.06 |    58.33 |   72.72 |   80.99 |                                                                                                           
+  ws.service.ts               |   79.06 |    58.33 |   72.72 |   80.99 | 54,59,84-85,89,125-126,179-186,231-232,272-279,291                                                        
+ src/modules/activity         |    92.1 |    57.14 |     100 |   97.22 |                                                                                                           
+  activity.router.ts          |     100 |     87.5 |     100 |     100 | 11                                                                                                        
+  activity.service.ts         |   84.21 |    38.46 |     100 |   94.11 | 26                                                                                                        
+ src/modules/admin            |   59.09 |     9.52 |      30 |      60 |                                                                                                           
+  admin.router.ts             |   59.09 |     9.52 |      30 |      60 | 21-36,52,72-75,86,95,126-134,139-152,157-162,173-178                                                      
+ src/modules/analytics        |   90.21 |       50 |   94.44 |   96.38 |                                                                                                           
+  analytics.router.ts         |     100 |       80 |     100 |     100 | 15-16                                                                                                     
+  analytics.service.ts        |    87.5 |    44.82 |   92.85 |   95.23 | 160-176                                                                                                   
+ src/modules/auth             |   94.85 |    77.77 |   94.11 |   95.52 |                                                                                                           
+  auth.router.ts              |     100 |      100 |     100 |     100 |                                                                                                           
+  auth.service.ts             |   93.63 |    77.14 |    90.9 |   94.44 | 87,102,189,274,289,341                                                                                    
+ src/modules/bots             |   91.22 |       75 |     100 |    92.3 |                                                                                                           
+  market-maker.service.ts     |   91.22 |       75 |     100 |    92.3 | 49,76,111-116                                                                                             
+ src/modules/economy          |   84.93 |    58.42 |   94.33 |   88.04 |                                                                                                           
+  economy.router.ts           |   76.11 |    41.17 |   84.61 |   80.95 | 41-48,59-64,112                                                                                           
+  economy.service.ts          |   85.37 |    57.94 |     100 |   87.93 | 141,166-173,193-194,208,214-219,253-258,263-267,381,399,410,597-601,605                                   
+  payment.provider.ts         |    90.9 |        0 |     100 |    90.9 | 64                                                                                                        
+  payment.yookassa.ts         |      90 |     62.5 |   85.71 |   91.89 | 60,91,110                                                                                                 
+  wallet.ts                   |   91.42 |    68.96 |     100 |   96.96 | 75                                                                                                        
+ src/modules/ingest           |   92.37 |    69.16 |   97.36 |   94.84 |                                                                                                           
+  ingest.service.ts           |   90.06 |     61.9 |     100 |    92.3 | 44,53,135,195,266-271,310                                                                                 
+  polymarket.client.ts        |   96.47 |    86.11 |   94.11 |     100 | 45,73,86-89,131                                                                                           
+ src/modules/markets          |   84.07 |     62.5 |    92.3 |   91.48 |                                                                                                           
+  markets.router.ts           |   92.68 |    66.66 |      90 |   92.68 | 70-72                                                                                                     
+  markets.service.ts          |   81.03 |     61.9 |   93.75 |      91 | 217,246-270                                                                                               
+ src/modules/notifications    |   80.85 |    45.45 |   85.71 |   80.85 |                                                                                                           
+  notification.router.ts      |   85.71 |      100 |      75 |   85.71 | 22-23                                                                                                     
+  notification.service.ts     |   78.78 |    45.45 |      90 |   78.78 | 61-62,83-84,103-106                                                                                       
+ src/modules/orders           |   86.69 |     56.1 |   93.93 |   90.69 |                                                                                                           
+  orderbook.service.ts        |    86.9 |    56.47 |   96.29 |   91.06 | 236,410,902,908,1019-1067,1104,1439,1510-1513,1565,1622,1652,1705-1733,1811,1852,1897,1946,2035,2059,2194 
+  orders.router.ts            |   80.76 |        0 |   83.33 |   80.76 | 15-18,32                                                                                                  
+ src/modules/portfolio        |   95.12 |    55.55 |     100 |   98.73 |                                                                                                           
+  portfolio.router.ts         |     100 |      100 |     100 |     100 |                                                                                                           
+  portfolio.service.ts        |   93.33 |    51.21 |     100 |   98.24 | 184                                                                                                       
+ src/modules/trading          |     100 |      100 |     100 |     100 |                                                                                                           
+  trading.router.ts           |     100 |      100 |     100 |     100 |                                                                                                           
+ src/modules/users            |   78.82 |    53.84 |   85.71 |   81.81 |                                                                                                           
+  users.router.ts             |   92.85 |     87.5 |   83.33 |   92.85 | 39-40                                                                                                     
+  users.service.ts            |   71.92 |    47.72 |    87.5 |   75.51 | 109-113,139-150,210-226                                                                                   
+------------------------------|---------|----------|---------|---------|-----------------------------------------------------------------------------------------------------------
+
+=============================== Coverage summary ===============================
+Statements   : 87.34% ( 2388/2734 )
+Branches     : 58.96% ( 635/1077 )
+Functions    : 89.97% ( 323/359 )
+Lines        : 90.15% ( 2299/2550 )
+================================================================================
+Test Suites: 18 passed, 18 total
+Tests:       145 passed, 145 total
+Snapshots:   0 total
+Time:        29.479 s, estimated 32 s
+Ran all test suites in 2 projects.

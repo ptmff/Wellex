@@ -71,24 +71,50 @@ export async function createExchange(balance = 0): Promise<TestUser> {
 
 export async function createMarket(
   creatorId: string,
-  opts: { status?: string; closesInMs?: number; yesPrice?: number; liquidity?: number } = {}
+  opts: {
+    status?: string;
+    closesInMs?: number;
+    yesPrice?: number;
+    liquidity?: number;
+    title?: string;
+    description?: string;
+    categoryId?: string | null;
+    tags?: string[];
+    featured?: boolean;
+    volumeTotal?: number;
+    volume24h?: number;
+    tradeCount?: number;
+  } = {}
 ): Promise<string> {
   const yes = opts.yesPrice ?? 0.5;
   const [m] = await db('markets')
     .insert({
       creator_id: creatorId,
-      title: 'Will the integration test pass today?',
-      description: 'Market created by the automated integration test-suite.',
+      category_id: opts.categoryId ?? null,
+      title: opts.title ?? 'Will the integration test pass today?',
+      description: opts.description ?? 'Market created by the automated integration test-suite.',
       resolution_criteria: 'Resolves YES if the test-suite passes.',
       status: opts.status ?? 'active',
       liquidity_b: '1',
       current_yes_price: yes.toFixed(8),
       current_no_price: (1 - yes).toFixed(8),
       liquidity_total: (opts.liquidity ?? 0).toFixed(8),
+      volume_total: (opts.volumeTotal ?? 0).toFixed(8),
+      volume_24h: (opts.volume24h ?? 0).toFixed(8),
+      trade_count: opts.tradeCount ?? 0,
+      is_featured: opts.featured ?? false,
+      tags: JSON.stringify(opts.tags ?? []),
       closes_at: new Date(Date.now() + (opts.closesInMs ?? 7 * 24 * 3600 * 1000)),
     })
     .returning('id');
   return m.id ?? m;
+}
+
+export async function createCategory(opts: { name: string; slug: string; active?: boolean } ) {
+  const [c] = await db('market_categories')
+    .insert({ name: opts.name, slug: opts.slug, is_active: opts.active ?? true })
+    .returning('*');
+  return c as { id: string; name: string; slug: string };
 }
 
 export async function giveShares(

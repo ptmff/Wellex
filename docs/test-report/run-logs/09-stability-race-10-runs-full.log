@@ -1,0 +1,435 @@
+# repeat-race-tests.sh
+# started: 2026-12-01T14:41:44+03:00
+# cwd: /workspace/wellex-tests/backend
+# git: 0f1b23b (tests/full-suite)
+# repeats: 10
+# files:
+#   test/integration/concurrency.test.ts
+#   test/api/payments.yookassa.api.test.ts
+# DB_HOST=localhost DB_PORT=5433 DB_NAME=prediction_market_test REDIS_HOST=localhost REDIS_PORT=6379
+
+========== repeat 1 / 10 ==========
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (734 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (167 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (166 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (252 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (183 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (187 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (609 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (596 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1283 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (149 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (78 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (99 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (98 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (76 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (72 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (88 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (62 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        6.377 s, estimated 7 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts/i.
+RESULT repeat 1: PASS
+
+========== repeat 2 / 10 ==========
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":11,"filledFirst":9}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (726 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (183 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (201 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (303 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (192 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (211 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (623 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (604 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1263 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (140 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (87 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (100 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (114 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (130 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (96 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (59 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (88 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        6.086 s, estimated 7 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts/i.
+RESULT repeat 2: PASS
+
+========== repeat 3 / 10 ==========
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (654 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (194 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (196 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (260 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (226 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (182 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (622 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (605 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1270 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (109 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (92 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (117 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (88 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (97 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (56 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (49 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (66 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        5.777 s, estimated 7 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts/i.
+RESULT repeat 3: PASS
+
+========== repeat 4 / 10 ==========
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (655 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (183 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (154 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (288 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (160 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (157 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (636 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (591 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1285 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (145 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (67 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (102 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (91 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (106 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (63 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (56 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (101 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        5.706 s, estimated 6 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts/i.
+RESULT repeat 4: PASS
+
+========== repeat 5 / 10 ==========
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (591 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (158 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (158 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (243 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (176 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (151 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (583 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (555 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1279 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (129 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (79 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (119 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (102 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (159 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (55 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (54 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (57 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        5.586 s, estimated 6 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts/i.
+RESULT repeat 5: PASS
+
+========== repeat 6 / 10 ==========
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (730 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (203 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (196 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (294 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (179 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (164 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (712 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (696 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1279 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (113 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (85 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (83 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (86 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (71 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (51 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (62 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (62 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        6.005 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts/i.
+RESULT repeat 6: PASS
+
+========== repeat 7 / 10 ==========
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (647 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (169 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (157 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (271 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (191 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (184 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (598 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (591 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1294 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (123 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (102 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (101 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (102 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (108 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (70 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (58 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (59 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        5.695 s, estimated 6 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts/i.
+RESULT repeat 7: PASS
+
+========== repeat 8 / 10 ==========
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":11,"filledFirst":9}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (639 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (174 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (183 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (258 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (202 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (226 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (735 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (678 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1288 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (133 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (80 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (103 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (119 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (118 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (75 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (77 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (83 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        6.107 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts/i.
+RESULT repeat 8: PASS
+
+========== repeat 9 / 10 ==========
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (686 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (176 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (185 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (238 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (180 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (152 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (668 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (600 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1266 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (126 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (78 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (98 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (96 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (123 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (52 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (97 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (58 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        5.862 s, estimated 7 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts/i.
+RESULT repeat 9: PASS
+
+========== repeat 10 / 10 ==========
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (655 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (175 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (189 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (277 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (239 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (184 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (679 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (590 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1266 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (107 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (68 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (82 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (86 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (91 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (63 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (60 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (59 ms)
+
+Test Suites: 2 passed, 2 total
+Tests:       17 passed, 17 total
+Snapshots:   0 total
+Time:        5.825 s, estimated 6 s
+Ran all test suites matching /test\/integration\/concurrency.test.ts|test\/api\/payments.yookassa.api.test.ts/i.
+RESULT repeat 10: PASS
+
+========== summary ==========
+finished: 2026-12-01T14:43:04+03:00
+repeats: 10  passed: 10  failed: 0
+all 10 repeats passed
+EXIT:0

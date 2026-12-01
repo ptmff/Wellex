@@ -1,0 +1,88 @@
+==================================================================================================================================
+# 10 repeats of race / concurrency / YooKassa suites
+# script: scripts/repeat-race-tests.sh
+# box test env: Postgres 127.0.0.1:5433 / prediction_market_test, Redis 6379
+# started: 2026-12-01T14:41:44+03:00 (Europe/Moscow)
+# finished: 2026-12-01T14:43:04+03:00 (Europe/Moscow), ~80 s
+# checkout at run time: 0f1b23b (tests/full-suite) — same tree as merge commit
+#   f9172718c73c8b24d4b09a6f1de81d9807bc4336 on main (PR #1 merge)
+# suites: concurrency.test.ts (9 cases, including it.failing BUG-12) +
+#         payments.yookassa.api.test.ts (8 cases) = 17 Jest cases
+# not included: 1 concurrent daily-bonus test in economy.test.ts
+# full log: docs/test-report/run-logs/09-stability-race-10-runs-full.log
+
+# repeat-race-tests.sh
+# started: 2026-12-01T14:41:44+03:00
+# cwd: /workspace/wellex-tests/backend
+# git: 0f1b23b (tests/full-suite)
+# repeats: 10
+# files:
+#   test/integration/concurrency.test.ts
+#   test/api/payments.yookassa.api.test.ts
+# DB_HOST=localhost DB_PORT=5433 DB_NAME=prediction_market_test REDIS_HOST=localhost REDIS_PORT=6379
+
+========== repeat 1 / 10 ==========
+cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+RESULT repeat 1: PASS
+
+========== repeat 2 / 10 ==========
+cancel-vs-fill interleavings: {"cancelledFirst":11,"filledFirst":9}
+cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+RESULT repeat 2: PASS
+
+========== repeat 3 / 10 ==========
+cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+RESULT repeat 3: PASS
+
+========== repeat 4 / 10 ==========
+cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+RESULT repeat 4: PASS
+
+========== repeat 5 / 10 ==========
+cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+RESULT repeat 5: PASS
+
+========== repeat 6 / 10 ==========
+cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+RESULT repeat 6: PASS
+
+========== repeat 7 / 10 ==========
+cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+RESULT repeat 7: PASS
+
+========== repeat 8 / 10 ==========
+cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+cancel-vs-full-fill interleavings: {"cancelledFirst":11,"filledFirst":9}
+Tests:       17 passed, 17 total
+RESULT repeat 8: PASS
+
+========== repeat 9 / 10 ==========
+cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+RESULT repeat 9: PASS
+
+========== repeat 10 / 10 ==========
+cancel-vs-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+Tests:       17 passed, 17 total
+RESULT repeat 10: PASS
+
+========== summary ==========
+
+finished: 2026-12-01T14:43:04+03:00
+repeats: 10  passed: 10  failed: 0
+all 10 repeats passed

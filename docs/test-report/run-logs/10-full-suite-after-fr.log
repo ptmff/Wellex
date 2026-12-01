@@ -1,0 +1,341 @@
+14:48:10 [[31merror[39m]: [31mUnhandled error select count(*) as "count" from "users" order by "created_at" desc limit $1 - column "users.created_at" must appear in the GROUP BY clause or be used in an aggregate function[39m
+{
+  "stack": "error: select count(*) as \"count\" from \"users\" order by \"created_at\" desc limit $1 - column \"users.created_at\" must appear in the GROUP BY clause or be used in an aggregate function\n    at parseErrorMessage (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:394:9)\n    at Parser.handlePacket (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:212:19)\n    at Parser.parse (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:105:30)\n    at Socket.<anonymous> (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/index.ts:7:48)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Socket.Readable.push (node:internal/streams/readable:400:5)\n    at TCP.onStreamRead (node:internal/stream_base_commons:194:23)",
+  "requestId": "18e46c9f-57c6-4af6-bcd8-f0c8c1fa08c4",
+  "url": "/api/v1/admin/users?page=1&limit=10",
+  "method": "GET"
+}
+14:48:10 [[31merror[39m]: [31mRequest completed with server error[39m
+{
+  "method": "GET",
+  "url": "/api/v1/admin/users?page=1&limit=10",
+  "statusCode": 500,
+  "duration": 13,
+  "ip": "127.0.0.1",
+  "userId": "713fa06b-d1a6-4b72-b5bc-0432b9c195d7"
+}
+14:48:10 [[31merror[39m]: [31mUnhandled error select "o".*, "m"."title" as "market_title" from "orders" as "o" left join "markets" as "m" on "o"."market_id" = "m"."id" where "o"."id" = $1 limit $2 - invalid input syntax for type uuid: "not-a-uuid"[39m
+{
+  "stack": "error: select \"o\".*, \"m\".\"title\" as \"market_title\" from \"orders\" as \"o\" left join \"markets\" as \"m\" on \"o\".\"market_id\" = \"m\".\"id\" where \"o\".\"id\" = $1 limit $2 - invalid input syntax for type uuid: \"not-a-uuid\"\n    at parseErrorMessage (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:394:9)\n    at Parser.handlePacket (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:212:19)\n    at Parser.parse (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:105:30)\n    at Socket.<anonymous> (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/index.ts:7:48)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Socket.Readable.push (node:internal/streams/readable:400:5)\n    at TCP.onStreamRead (node:internal/stream_base_commons:194:23)",
+  "requestId": "07d88e8f-b832-4653-8262-c78c73ac7a2d",
+  "url": "/api/v1/orders/not-a-uuid",
+  "method": "GET"
+}
+14:48:10 [[31merror[39m]: [31mRequest completed with server error[39m
+{
+  "method": "GET",
+  "url": "/api/v1/orders/not-a-uuid",
+  "statusCode": 500,
+  "duration": 3,
+  "ip": "127.0.0.1",
+  "userId": "4a6ecf9f-c0bb-4e40-b2ad-5f557fb04d0c"
+}
+14:48:10 [[31merror[39m]: [31mUnhandled error select "m".*, "c"."name" as "category_name", "c"."slug" as "category_slug", "u"."username" as "creator_username", "u"."display_name" as "creator_display_name" from "markets" as "m" left join "market_categories" as "c" on "m"."category_id" = "c"."id" left join "users" as "u" on "m"."creator_id" = "u"."id" where "m"."id" = $1 limit $2 - invalid input syntax for type uuid: "not-a-uuid"[39m
+{
+  "stack": "error: select \"m\".*, \"c\".\"name\" as \"category_name\", \"c\".\"slug\" as \"category_slug\", \"u\".\"username\" as \"creator_username\", \"u\".\"display_name\" as \"creator_display_name\" from \"markets\" as \"m\" left join \"market_categories\" as \"c\" on \"m\".\"category_id\" = \"c\".\"id\" left join \"users\" as \"u\" on \"m\".\"creator_id\" = \"u\".\"id\" where \"m\".\"id\" = $1 limit $2 - invalid input syntax for type uuid: \"not-a-uuid\"\n    at parseErrorMessage (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:394:9)\n    at Parser.handlePacket (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:212:19)\n    at Parser.parse (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/parser.ts:105:30)\n    at Socket.<anonymous> (/workspace/wellex-tests/backend/node_modules/pg-protocol/src/index.ts:7:48)\n    at Socket.emit (node:events:514:28)\n    at addChunk (node:internal/streams/readable:569:12)\n    at readableAddChunkPushByteMode (node:internal/streams/readable:520:3)\n    at Socket.Readable.push (node:internal/streams/readable:400:5)\n    at TCP.onStreamRead (node:internal/stream_base_commons:194:23)",
+  "requestId": "b1110019-85a0-4d6b-a4fb-34456c699bae",
+  "url": "/api/v1/markets/not-a-uuid",
+  "method": "GET"
+}
+14:48:10 [[31merror[39m]: [31mRequest completed with server error[39m
+{
+  "method": "GET",
+  "url": "/api/v1/markets/not-a-uuid",
+  "statusCode": 500,
+  "duration": 2,
+  "ip": "127.0.0.1"
+}
+PASS integration test/api/trading-flow.api.test.ts
+  API — RBAC
+    ✓ POST /markets: user -> 403, moderator -> 201, anonymous -> 401 (211 ms)
+    ✓ PATCH /markets/:id by a regular user -> 403; by a moderator -> 200 (108 ms)
+    ✓ /admin/*: user -> 403; moderator may resolve markets but not manage users (admin only) (118 ms)
+    ✓ admin bans a user -> the banned user loses API access immediately (user cache invalidated) (114 ms)
+    ✓ [BUG-07] GET /admin/users (admin) returns the paginated user list (127 ms)
+  API — orders, trades, resolution, economy
+    ✓ limit order flow: place SELL + crossing BUY via API -> trade at maker price; GET /orders shows both filled (191 ms)
+    ✓ [BUG-13] POST /orders response of a crossing BUY reports the fill (status filled, filledQuantity 10) (163 ms)
+    ✓ order validation and ownership: price >= 1 -> 422, foreign order -> 403, cancel own order -> 200 (163 ms)
+    ✓ [BUG-08] malformed ids are client errors: GET /orders/not-a-uuid and GET /markets/not-a-uuid -> 4xx, not 500 (157 ms)
+    ✓ market trade via API: quote, then trade with slippage guard (positive and negative) (194 ms)
+    ✓ admin resolves a market via API -> winners are paid, market cache is invalidated (186 ms)
+    ✓ economy via API: daily bonus 200 then 429; ad session 201; purchase 201; /economy/me (177 ms)
+    ✓ GET /health and /health/detailed report database and redis as ok; unknown route -> 404 (132 ms)
+
+  console.log
+    cancel-vs-fill interleavings: {"cancelledFirst":11,"filledFirst":9}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:264:13)
+
+  console.log
+    cancel-vs-full-fill interleavings: {"cancelledFirst":12,"filledFirst":8}
+
+      at Object.<anonymous> (test/integration/concurrency.test.ts:302:13)
+
+PASS integration test/integration/concurrency.test.ts
+  Concurrency (2a): many users trade one market in parallel
+    ✓ 40 parallel limit orders (buy/sell YES, buy NO) from 15 users: no errors, ledger consistent, WX and shares conserved, fees == exchange income (618 ms)
+    ✓ double spend: one user fires 6 parallel BUY orders, each needs ~60% of his cash -> exactly one is accepted (168 ms)
+    ✓ double sell: a holder of 10 YES fires 5 parallel SELL 10 -> exactly one is accepted, shares are never over-reserved (185 ms)
+    ✓ 8 parallel market BUYs sweep a book of 4 sellers: liquidity is never sold twice, ledger consistent, WX conserved (260 ms)
+  Cancellation (2c): reserve is returned exactly once, also under races
+    ✓ cancelling a partially filled SELL releases only the unfilled shares; sold shares are gone, proceeds credited (164 ms)
+    ✓ 5 parallel cancels of the same BUY order: exactly one succeeds, the reserve is refunded once (158 ms)
+    ✓ race cancel vs fill (20 rounds): maker BUY 10 is cancelled while a taker SELL 4 hits it -> reserve fully released, maker pays only for what was filled (606 ms)
+    ✓ race cancel vs full fill (20 rounds): maker BUY 4 cancelled while taker SELL 4 hits it -> either "cancelled + nothing traded" or "filled + ORDER_ALREADY_FILLED", never both (649 ms)
+    ✓ [BUG-12] same user cancels his resting BUY YES while placing a complementary BUY NO -> both succeed, no deadlock (1269 ms)
+
+PASS integration test/api/realtime-ratelimit.api.test.ts
+  WebSocket /ws
+    ✓ greets a new client with a heartbeat containing clientId and answers ping (190 ms)
+    ✓ auth: invalid token -> error; portfolio subscription requires auth; valid token -> subscribed (172 ms)
+    ✓ market subscribers receive an orderbook price_update after an order is placed via the API (176 ms)
+    ✓ [BUG-09] each market event is delivered to a subscriber exactly once (979 ms)
+    ✓ unsubscribed clients stop receiving market events (679 ms)
+  Rate limiting
+    ✓ auth endpoints: 20 requests per 15 min per IP, the 21st gets 429 (139 ms)
+    ✓ trading endpoints: 30 requests per minute, the 31st gets 429 (170 ms)
+    ✓ [BUG-10] trading limiter is per user: another user is not throttled by the first user's 30 requests (223 ms)
+
+PASS integration test/api/auth.api.test.ts
+  API /auth
+    ✓ POST /register -> 201, returns token pair, creates balance 1000 WX and signup_bonus ledger entry (417 ms)
+    ✓ POST /register: duplicate email -> 409, weak password / no consent -> 422 (363 ms)
+    ✓ POST /login -> 200 with valid credentials; wrong password -> 401 INVALID_CREDENTIALS; unknown email -> 401 (126 ms)
+    ✓ 5 failed logins lock the account for 15 minutes: even the correct password is refused with ACCOUNT_LOCKED (123 ms)
+    ✓ suspended account cannot log in (403 ACCOUNT_SUSPENDED) (98 ms)
+    ✓ POST /refresh rotates tokens; reusing the old refresh token revokes the whole token family (112 ms)
+    ✓ refresh: missing token -> 400, random token -> 401, expired token -> 401 TOKEN_EXPIRED (109 ms)
+    ✓ [BUG-06] reuse detection still works when the opportunistic token clean-up has run (revoked tokens are not deleted) (305 ms)
+    ✓ GET /me requires a valid access token (none -> 401, garbage -> TOKEN_INVALID, expired -> TOKEN_EXPIRED) (106 ms)
+    ✓ POST /logout revokes the refresh token and drops the cached user (106 ms)
+    ✓ PATCH /password changes the password and revokes all refresh tokens (643 ms)
+
+PASS integration test/integration/orderbook.matching.test.ts
+  OrderBookService — limit orders, reservation, matching
+    ✓ BUY limit reserves qty*price*(1+0.5%) of cash and creates an open order (147 ms)
+    ✓ BUY limit with insufficient cash is rejected and nothing is written (109 ms)
+    ✓ SELL limit without shares is rejected (INSUFFICIENT_SHARES); with shares it reserves them (105 ms)
+    ✓ rejects orders on inactive / closed markets and invalid prices (171 ms)
+    ✓ crossing BUY taker fills at the maker (SELL) price; buyer gets the price-improvement refund; fees 0.5% each side go to the exchange (116 ms)
+    ✓ matching follows price-time priority and supports partial fills (141 ms)
+    ✓ non-crossing orders rest in the book; snapshot aggregates price levels, spread and mid price (179 ms)
+    ✓ a user never matches against his own resting order (self-trade prevention in limit matching) (106 ms)
+    ✓ BUY YES + BUY NO with prices summing to >= 1 mint a pair of shares backed by 1.0 collateral (117 ms)
+    ✓ [BUG-02] after a complementary fill the market YES price reflects what the YES buyer paid (between 0.55 and 0.60) (111 ms)
+    ✓ complementary BUY orders whose prices sum to < 1 do not match (104 ms)
+  OrderBookService — cancel and expiry
+    ✓ cancelling a BUY order releases exactly the reserved cash; second cancel fails (123 ms)
+    ✓ only the owner can cancel an order (403 FORBIDDEN), unknown order -> 404 (98 ms)
+    ✓ cancelling a partially filled BUY refunds only the unfilled remainder; filled order cannot be cancelled (111 ms)
+    ✓ cancelling a SELL order releases the reserved shares (106 ms)
+    ✓ expireStaleOrders() expires orders past expires_at and refunds them (106 ms)
+    ✓ expireDueMarkets() moves overdue active markets to "expired" and releases their resting orders (106 ms)
+    ✓ [BUG-01] order book snapshot reflects a newly placed order immediately (cache is invalidated on placeOrder) (118 ms)
+
+PASS integration test/api/markets-catalog.api.test.ts
+  FR-04 market catalog (GET /markets, /markets/:id)
+    ✓ default list returns only active and resolved markets, with pagination meta and card fields (109 ms)
+    ✓ status, categoryId, featured and tag filters narrow the catalog independently (82 ms)
+    ✓ [BUG-15] featured=false lists only non-featured markets (z.coerce.boolean treats the string "false" as true) (68 ms)
+    ✓ search matches title or description and does not return unrelated markets (91 ms)
+    ✓ pagination splits the catalog without overlap and reports total/totalPages (66 ms)
+    ✓ GET /markets/:id returns the market card; unknown id is 404 (61 ms)
+    ✓ GET /markets/categories lists active categories (53 ms)
+    ✓ invalid list query (limit too large, bad sortBy, non-uuid categoryId) is rejected (59 ms)
+
+PASS unit test/unit/dto-wallet-auth.unit.test.ts
+  DTO validation (zod schemas from src)
+    ✓ PlaceLimitOrderDto: price strictly inside (0,1), positive quantity, enums (2 ms)
+    ✓ RegisterDto: email normalised to lower case, password policy, legal consent required (1 ms)
+    ✓ CreateMarketDto: market must close at least 1 hour from now
+  wallet / payment provider
+    ✓ assertHasCash throws InsufficientBalanceError only when available < required (8 ms)
+    ✓ mock payment provider succeeds instantly and is selected by PAYMENT_PROVIDER=mock
+  AuthService.verifyAccessToken
+    ✓ accepts tokens signed with JWT_ACCESS_SECRET and distinguishes expired / invalid tokens (6 ms)
+
+PASS integration test/api/read-endpoints.api.test.ts
+  API — read endpoints on a traded market
+    ✓ markets: list (filters, sorting), categories, details, stats (303 ms)
+    ✓ market comments: add (auth), list, delete by author; foreign delete -> 403 (267 ms)
+    ✓ users: profile, me, update profile, search, leaderboard (253 ms)
+    ✓ portfolio: summary, positions, trades, balance history, pnl (264 ms)
+    ✓ analytics: candles, price line, volume, platform metrics; candle aggregation job (235 ms)
+    ✓ activity feeds and notifications (order_filled for both sides) (259 ms)
+
+PASS integration test/integration/orderbook.market-trade.test.ts
+  OrderBookService — market trades and slippage
+    ✓ quote sweeps the book: budget 8 WX buys 10 @0.50 + the rest @0.60, fee included (136 ms)
+    ✓ market BUY whose average price deviates more than maxSlippage from expectedPrice is rejected and fully rolled back (130 ms)
+    ✓ market BUY within tolerance executes exactly as quoted (shares, cost, fee) and pays makers at their prices (127 ms)
+    ✓ market BUY: no liquidity -> INVALID_TRADE_AMOUNT; amount below minimum -> MIN_TRADE_AMOUNT; not enough cash -> INSUFFICIENT_BALANCE (105 ms)
+    ✓ market SELL fills against best bids, credits proceeds minus 0.5% and un-reserves the unfilled part (135 ms)
+    ✓ market SELL with more shares than owned is rejected (109 ms)
+    ✓ [BUG-03] a market BUY never fills against the same user's resting SELL order (no wash trades) (124 ms)
+    ✓ [BUG-04] market BUY where the budget is the binding constraint is executed (2 WX against an ask 10 @0.50) (106 ms)
+  OrderBookService — market resolution
+    ✓ YES outcome pays 1.0 WX per winning share from the collateral pool, zeroes positions and cancels resting orders (154 ms)
+    ✓ a market cannot be resolved twice (MARKET_ALREADY_RESOLVED); unknown market -> 404 (116 ms)
+    ✓ INVALID outcome refunds every participant his net principal (fees excluded) (126 ms)
+
+14:48:31 [[31merror[39m]: [31mbot_ingest user is missing; cannot ingest markets[39m
+PASS integration test/integration/ingest-bots.test.ts
+  FR-13 market import (ingest + bots)
+    ✓ imports a binary Yes/No market that closes more than 1 hour from now, with category, image and padded text (129 ms)
+    ✓ skips non-binary, closed, archived, closing-soon and non-http image; features high-volume events (105 ms)
+    ✓ a second daily sync is idempotent: the same external market is not imported twice (90 ms)
+    ✓ without bot_ingest the run imports nothing and does not call Polymarket (48 ms)
+    ✓ seedMarket posts a bid/ask ladder for each MM bot; requote cancels and replaces quotes when the price moves (154 ms)
+    ✓ syncLivePrices updates the market when |Δyes| >= 0.01, skips smaller ticks, and requotes the book (154 ms)
+    ✓ syncs a resolved Polymarket outcome onto the local market (yes wins, traders are paid) (55 ms)
+    ✓ [BUG-14] a too-short Polymarket title is padded to at least 10 characters (111 ms)
+    ✓ seedMarket is a no-op when MM bots are missing (43 ms)
+
+PASS integration test/api/payments.yookassa.api.test.ts
+  YooKassa webhook — WX are credited exactly once per payment
+    ✓ purchase creates a pending payment, no WX before payment; webhook while still pending credits nothing (137 ms)
+    ✓ the same payment.succeeded webhook delivered 3 times in a row credits +500 WX once (72 ms)
+    ✓ 10 identical webhooks delivered in parallel credit +500 WX once (83 ms)
+    ✓ webhooks racing with client status polling (GET /economy/purchases/:id syncs with YooKassa) credit once (74 ms)
+    ✓ two different payments of one user, webhooks for both in parallel x5: each credited once (+500 and +2000) (104 ms)
+    ✓ forged webhook: body says "succeeded" but YooKassa API still reports pending -> no WX (47 ms)
+    ✓ amount mismatch (paid 1.00 RUB for a 49.00 RUB package) -> purchase failed, no WX (81 ms)
+    ✓ payment.canceled -> purchase failed, no WX; unknown payment id -> 400, invalid body -> 400 (67 ms)
+
+PASS integration test/integration/portfolio.pnl.test.ts
+  PortfolioService — PnL
+    ✓ unrealized PnL = (current price - average price) * quantity, also in percent (138 ms)
+    ✓ portfolio is cached in Redis (pm:portfolio:portfolio:<userId>, TTL <= 10s) (132 ms)
+    ✓ [BUG-05] right after buying at the market price the total PnL equals only the paid fee (cost is not counted as a loss) (143 ms)
+    ✓ PnL summary: trading stats and resolution payouts after a resolved market (142 ms)
+    ✓ balance history is paginated and filterable by type (110 ms)
+
+PASS integration test/integration/economy.test.ts
+  EconomyService — daily bonus
+    ✓ first claim credits DAILY_BONUS_AMOUNT (25 WX) with streak 1; second claim the same day is rejected (85 ms)
+    ✓ claiming on consecutive days increases the streak (49 ms)
+    ✓ concurrent claims are serialized: exactly one of 5 parallel requests succeeds (68 ms)
+  EconomyService — rewarded ad sessions
+    ✓ session is stored in Redis with TTL 600s; a premature claim is rejected without burning the session (46 ms)
+    ✓ after the minimum watch time the reward is credited once; the session cannot be reused (50 ms)
+    ✓ a session of another user is rejected with 403 (38 ms)
+    ✓ cooldown after a reward and the daily limit block new sessions (429) (48 ms)
+  EconomyService — purchases and wallet
+    ✓ mock provider purchase of "starter" credits 500 WX immediately; unknown package -> 404 (45 ms)
+    ✓ status aggregates balance, ad availability and daily bonus (77 ms)
+    ✓ creditWx / debitWx keep the ledger consistent and refuse invalid amounts (65 ms)
+
+PASS integration test/api/candles.api.test.ts
+  FR-15 candles (OHLC) for each interval
+    ✓ after real trades, GET /analytics/markets/:id/candles returns OHLC for every interval (169 ms)
+    ✓ raw price_history is aggregated into correct OHLC buckets per interval (55 ms)
+    ✓ from/to trims the window; aggregateCandles serves the same OHLC from price_candles (50 ms)
+    ✓ unknown market returns an empty list; invalid resolution is 422 (49 ms)
+
+PASS unit test/unit/polymarket.client.unit.test.ts
+  Polymarket client helpers (FR-13)
+    ✓ isBinaryYesNo accepts only a Yes/No pair, case-insensitive (1 ms)
+    ✓ impliedYesPrice reads the Yes slot and clamps to [0.01, 0.99] (1 ms)
+    ✓ resolvedOutcome uses winner/outcome, or closed prices near 0/1 (1 ms)
+    ✓ listActiveEvents and getMarketsByIds call Gamma with the expected query and never throw on an empty id list (7 ms)
+
+PASS integration test/integration/cache.service.test.ts
+  CacheService on Redis
+    ✓ set/get/del with namespace prefix and TTL (58 ms)
+    ✓ getOrSet calls the fetcher only on a cache miss (41 ms)
+    ✓ delPattern removes all matching keys (35 ms)
+    ✓ distributed lock: second acquire fails until the owner releases it; a foreign token cannot release (37 ms)
+    ✓ sliding-window rate limit allows `limit` hits and blocks the next one (36 ms)
+    ✓ sorted-set helpers keep members ordered by score (32 ms)
+
+PASS unit test/unit/guards-middleware.unit.test.ts
+  common/guards — RBAC
+    ✓ requireRole uses the hierarchy user < moderator < admin (2 ms)
+    ✓ requireAdminKey compares the X-Admin-Key header with ADMIN_SECRET_KEY (1 ms)
+    ✓ requireOwnerOrAdmin lets the owner and admins through, rejects others
+  common/middleware
+    ✓ validate() replaces the source with parsed data or forwards a 422 ValidationError (1 ms)
+    ✓ sanitizeResponse() strips password_hash / email tokens recursively and serialises dates (1 ms)
+    ✓ requestId() attaches a UUID
+
+PASS unit test/unit/errors.unit.test.ts
+  common/errors
+    ✓ error classes carry code and HTTP status (2 ms)
+    ✓ errorHandler: ZodError -> 422 with field details
+    ✓ errorHandler: AppError keeps its status/code; PG unique violation -> 409; FK violation -> 400; unknown -> 500 (6 ms)
+
+------------------------------|---------|----------|---------|---------|-----------------------------------------------------------------------------------------------------------
+File                          | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                                                                                         
+------------------------------|---------|----------|---------|---------|-----------------------------------------------------------------------------------------------------------
+All files                     |   87.34 |    58.96 |   89.97 |   90.15 |                                                                                                           
+ src                          |      96 |       50 |   81.81 |      96 |                                                                                                           
+  app.ts                      |      96 |       50 |   81.81 |      96 | 73,98,172-173                                                                                             
+ src/common                   |    97.7 |    87.23 |     100 |    97.6 |                                                                                                           
+  errors.ts                   |     100 |    86.66 |     100 |     100 | 57,240                                                                                                    
+  guards.ts                   |   93.22 |     92.3 |     100 |   92.59 | 30,49,64,100                                                                                              
+  legal.constants.ts          |     100 |      100 |     100 |     100 |                                                                                                           
+  logger.ts                   |   96.29 |    77.77 |     100 |   96.29 | 32                                                                                                        
+  middleware.ts               |     100 |       90 |     100 |     100 | 17                                                                                                        
+ src/config                   |   69.23 |    42.85 |     100 |      68 |                                                                                                           
+  index.ts                    |   69.23 |    42.85 |     100 |      68 | 93,100-108,119-121                                                                                        
+ src/database                 |   88.88 |       50 |     100 |   88.88 |                                                                                                           
+  connection.ts               |   88.88 |       50 |     100 |   88.88 | 35-36                                                                                                     
+ src/infrastructure/metrics   |    92.3 |    66.66 |      60 |    92.3 |                                                                                                           
+  prometheus.ts               |    92.3 |    66.66 |      60 |    92.3 | 91,95                                                                                                     
+ src/infrastructure/redis     |   77.63 |    73.33 |   72.22 |      80 |                                                                                                           
+  cache.service.ts            |   77.63 |    73.33 |   72.22 |      80 | 11-17,49-50,63,71,82,135,142-145                                                                          
+ src/infrastructure/websocket |   79.06 |    58.33 |   72.72 |   80.99 |                                                                                                           
+  ws.service.ts               |   79.06 |    58.33 |   72.72 |   80.99 | 54,59,84-85,89,125-126,179-186,231-232,272-279,291                                                        
+ src/modules/activity         |    92.1 |    57.14 |     100 |   97.22 |                                                                                                           
+  activity.router.ts          |     100 |     87.5 |     100 |     100 | 11                                                                                                        
+  activity.service.ts         |   84.21 |    38.46 |     100 |   94.11 | 26                                                                                                        
+ src/modules/admin            |   59.09 |     9.52 |      30 |      60 |                                                                                                           
+  admin.router.ts             |   59.09 |     9.52 |      30 |      60 | 21-36,52,72-75,86,95,126-134,139-152,157-162,173-178                                                      
+ src/modules/analytics        |   90.21 |       50 |   94.44 |   96.38 |                                                                                                           
+  analytics.router.ts         |     100 |       80 |     100 |     100 | 15-16                                                                                                     
+  analytics.service.ts        |    87.5 |    44.82 |   92.85 |   95.23 | 160-176                                                                                                   
+ src/modules/auth             |   94.85 |    77.77 |   94.11 |   95.52 |                                                                                                           
+  auth.router.ts              |     100 |      100 |     100 |     100 |                                                                                                           
+  auth.service.ts             |   93.63 |    77.14 |    90.9 |   94.44 | 87,102,189,274,289,341                                                                                    
+ src/modules/bots             |   91.22 |       75 |     100 |    92.3 |                                                                                                           
+  market-maker.service.ts     |   91.22 |       75 |     100 |    92.3 | 49,76,111-116                                                                                             
+ src/modules/economy          |   84.93 |    58.42 |   94.33 |   88.04 |                                                                                                           
+  economy.router.ts           |   76.11 |    41.17 |   84.61 |   80.95 | 41-48,59-64,112                                                                                           
+  economy.service.ts          |   85.37 |    57.94 |     100 |   87.93 | 141,166-173,193-194,208,214-219,253-258,263-267,381,399,410,597-601,605                                   
+  payment.provider.ts         |    90.9 |        0 |     100 |    90.9 | 64                                                                                                        
+  payment.yookassa.ts         |      90 |     62.5 |   85.71 |   91.89 | 60,91,110                                                                                                 
+  wallet.ts                   |   91.42 |    68.96 |     100 |   96.96 | 75                                                                                                        
+ src/modules/ingest           |   92.37 |    69.16 |   97.36 |   94.84 |                                                                                                           
+  ingest.service.ts           |   90.06 |     61.9 |     100 |    92.3 | 44,53,135,195,266-271,310                                                                                 
+  polymarket.client.ts        |   96.47 |    86.11 |   94.11 |     100 | 45,73,86-89,131                                                                                           
+ src/modules/markets          |   84.07 |     62.5 |    92.3 |   91.48 |                                                                                                           
+  markets.router.ts           |   92.68 |    66.66 |      90 |   92.68 | 70-72                                                                                                     
+  markets.service.ts          |   81.03 |     61.9 |   93.75 |      91 | 217,246-270                                                                                               
+ src/modules/notifications    |   80.85 |    45.45 |   85.71 |   80.85 |                                                                                                           
+  notification.router.ts      |   85.71 |      100 |      75 |   85.71 | 22-23                                                                                                     
+  notification.service.ts     |   78.78 |    45.45 |      90 |   78.78 | 61-62,83-84,103-106                                                                                       
+ src/modules/orders           |   86.69 |     56.1 |   93.93 |   90.69 |                                                                                                           
+  orderbook.service.ts        |    86.9 |    56.47 |   96.29 |   91.06 | 236,410,902,908,1019-1067,1104,1439,1510-1513,1565,1622,1652,1705-1733,1811,1852,1897,1946,2035,2059,2194 
+  orders.router.ts            |   80.76 |        0 |   83.33 |   80.76 | 15-18,32                                                                                                  
+ src/modules/portfolio        |   95.12 |    55.55 |     100 |   98.73 |                                                                                                           
+  portfolio.router.ts         |     100 |      100 |     100 |     100 |                                                                                                           
+  portfolio.service.ts        |   93.33 |    51.21 |     100 |   98.24 | 184                                                                                                       
+ src/modules/trading          |     100 |      100 |     100 |     100 |                                                                                                           
+  trading.router.ts           |     100 |      100 |     100 |     100 |                                                                                                           
+ src/modules/users            |   78.82 |    53.84 |   85.71 |   81.81 |                                                                                                           
+  users.router.ts             |   92.85 |     87.5 |   83.33 |   92.85 | 39-40                                                                                                     
+  users.service.ts            |   71.92 |    47.72 |    87.5 |   75.51 | 109-113,139-150,210-226                                                                                   
+------------------------------|---------|----------|---------|---------|-----------------------------------------------------------------------------------------------------------
+
+=============================== Coverage summary ===============================
+Statements   : 87.34% ( 2388/2734 )
+Branches     : 58.96% ( 635/1077 )
+Functions    : 89.97% ( 323/359 )
+Lines        : 90.15% ( 2299/2550 )
+================================================================================
+Test Suites: 18 passed, 18 total
+Tests:       145 passed, 145 total
+Snapshots:   0 total
+Time:        29.479 s, estimated 32 s
+Ran all test suites in 2 projects.
