@@ -58,3 +58,4 @@ lerna-debug.log*
 !docs/test-report/run-logs/
 !docs/test-report/run-logs/*.log
 !load/results/*/run.log
+!load/results/*/seed.log

@@ -4,7 +4,9 @@
 unit/integration/API-тесты, CI. Раунд 2 (30.11.2026, по замечаниям преподавателя): конкурентность, идемпотентность
 webhook ЮKassa, гонки отмены, нагрузочный тест, иллюстрации (разделы 9–10). Раунд 3 (01.12.2026): слияние в `main`,
 10 повторов тестов гонок, тесты FR-04 (каталог рынков), FR-15 (свечи OHLC) и FR-13 (импорт + маркет-мейкеры).
-Код приложения (`src/`) после раунда 1 не менялся. Все цифры ниже взяты из реальных прогонов; логи и JSON-отчёты Jest лежат в
+Раунд 4 (02.12.2026): нагрузочный сценарий со сведением — глубокий заранее выставленный аск и пересекающие
+тейкерские BUY (раздел 9.4). Единственное изменение кода приложения после раунда 1 — атомарная ротация
+refresh-токена в `auth.service.ts` (PR #3); этот прогон нагрузки шёл уже на `main` с этим фиксом. Все цифры ниже взяты из реальных прогонов; логи и JSON-отчёты Jest лежат в
 [`run-logs/`](run-logs/). Прогоны выполнялись на изолированном тестовом стенде (не на проде wellex.fun):
 отдельная тестовая БД `prediction_market_test` и Redis DB 15.
 
@@ -368,6 +370,65 @@ rate limit: off (RATE_LIMIT_MAX_REQUESTS=1000000000)
 Сырые данные: `load/results/nolimit/*.json`, `load/results/limit/*.json`, консольные логи `load/results/*/run.log`,
 сводка `load/results/RESULTS.md` (генерируется `load/make-report.js`).
 
+### 9.4 Сведение (nolimit, локальный стенд, 02.12.2026, 14:11 Europe/Moscow)
+
+Сценарий `load/run-matching.sh` на той же машине и том же production-билде (`node dist/main.js`, текущий `main`
+с фиксом ротации refresh). Прод wellex.fun не затрагивался. БД `prediction_market_load` сбрасывается, лимитер
+общий выключен (`RATE_LIMIT_MAX_REQUESTS=1000000000`).
+
+`load/seed-matching.js` через API регистрирует 10 тейкеров и 8 селлеров (столько, чтобы уложиться в жёсткий
+лимитер `/auth`: 20 запросов / 15 мин / IP, без env-переопределения; 1 login + 18 register = 19) с балансом
+1 000 000 WX и создаёт один рынок. При создании рынок автоматически получает небольшую лесенку встроенного
+маркет-мейкера (это нельзя отключить без правки кода приложения). Затем селлерам через SQL выдаётся большой
+инвентарь YES (как тестовый хелпер `giveShares`), и в стакан выставляется 20 уровней аска YES по 0,40–0,59,
+по 100 000 акций на уровень (итого 2 000 000 акций). Генератор шлёт пересекающие лимитные BUY YES @ 0,80 × 1 шт.
+Уровни: 10 / 50 / 100 соединений × 30 с, перед ними 5 с прогрева (в таблицу не входят), между уровнями пауза 5 с.
+Число сделок — разница `count(*)` и `sum(quantity)` по таблице `trades` до и после каждого уровня.
+
+| Соед. | Запросов за 30 с | RPS | p50, мс | p95, мс | p99, мс | Ошибки (не 2xx, сокет, таймаут), % | Сделок (из БД) | Объём, шт. |
+|---|---|---|---|---|---|---|---|---|
+| 10 | 3813 | 127,1 | 77,98 | 95,31 | 111,07 | 0,000 | 3818 | 3818 |
+| 50 | 3805 | 126,7 | 400,07 | 451,79 | 489,83 | 0,000 | 3812 | 3812 |
+| 100 | 4385 | 146,1 | 676,51 | 766,23 | 805,85 | 0,000 | 4391 | 4391 |
+
+Пропускная способность почти не растёт с числом соединений (сведение упирается в CPU/БД), а задержка растёт.
+На всех трёх уровнях 0 ошибок: все ответы 2xx, сокет-ошибок и таймаутов не было. Число строк в `trades` чуть
+больше числа HTTP-ответов (на 5–7 за уровень): один запрос может дать больше одной сделки, либо в окно счёта
+попадает хвост соседнего интервала. Это сырые цифры из БД, без округления «под запросы».
+
+**Инварианты** (SQL сразу после прогона, снимок «до» — после сида, до прогрева и нагрузки).
+
+Формула сохранения WX — та же, что `cashInSystem()` в `backend/test/integration/concurrency.test.ts`:
+
+```
+WX_total = Σ balances.available_cash + Σ balances.reserved_cash + Σ markets.liquidity_total
+```
+
+Сведение BUY↔SELL только перекладывает деньги между покупателем, продавцом и счетом комиссий `exchange`
+(все трое в `balances`). Минт пары YES+NO, если он случится, переносит 1,0 WX за пару в `markets.liquidity_total`,
+спред и комиссии — на `exchange`. Комиссии леджер не покидают, поэтому `WX_total` должен быть неизменен.
+
+| | После сида | После нагрузки | Δ |
+|---|---|---|---|
+| WX_total | 40 000 000 | 40 000 000 | 0 |
+| available_cash | 39 998 340,406 | 39 998 340,406 | 0 |
+| reserved_cash | 159,594 | 159,594 | 0 |
+| liquidity_total | 1 500 | 1 500 | 0 |
+| Сделок накопительно | 3 | 12 774 | 12 771 (включая прогрев) |
+
+`liquidity_total` не изменился: за измеряемый прогон новых пар не сминтилось, сделки шли против заранее
+выставленных асков. Отрицательных `available_cash` / `reserved_cash` / `total` и отрицательных
+`positions.quantity` / `reserved_quantity` нет (0 строк). Инварианты пройдены.
+
+Сырые данные: `load/results/matching/*.json`, `run.log`, `seed.log`, `invariants.json`, `SUMMARY.md`,
+`machine.txt`. Снимок терминала: [`assets/matching-load-nolimit-terminal.png`](assets/matching-load-nolimit-terminal.png).
+
+Команда:
+
+```bash
+cd load && ./run-matching.sh
+```
+
 ## 10. Иллюстрации (PNG)
 
 Снимки API и WS сделаны с локального стенда раздела 9, снимки покрытия — с HTML-отчётов istanbul (headless Chromium). Текст на снимках — неотредактированный
@@ -383,6 +444,7 @@ rate limit: off (RATE_LIMIT_MAX_REQUESTS=1000000000)
 | [`assets/jest-120-passed-main.png`](assets/jest-120-passed-main.png) | Неотредактированный итог Jest этого прогона: `Tests: 120 passed, 120 total`, покрытие 78,05 / 49,02 / 77,43 / 81,84 % |
 | [`assets/race-10-repeat-summary.png`](assets/race-10-repeat-summary.png) | 10 повторов 17 тестов гонок (concurrency + ЮKassa): каждый повтор `17 passed`, итог `passed: 10  failed: 0` |
 | [`assets/coverage-summary-after-fr.png`](assets/coverage-summary-after-fr.png) | Сводка покрытия после тестов FR-04/15/13 (прогон 10): 87,34 / 58,96 / 89,97 / 90,15 %, 145 passed |
+| [`assets/matching-load-nolimit-terminal.png`](assets/matching-load-nolimit-terminal.png) | Терминал прогона сведения 02.12.2026: 10/50/100 соед. × 30 с, RPS / p50 / p95 / p99 / 0 % ошибок / сделки из БД, инварианты WX и «нет отрицательных балансов» пройдены |
 
 Скрипты: `docs/test-report/tools/capture-api.sh`, `capture-ws.js`, `render-terminal.js`.
 
@@ -413,7 +475,8 @@ cd backend && npm ci && npm run build
 cd ../load && npm ci
 MODE=nolimit ./run-all.sh   # пустая БД prediction_market_load, prod-сборка, сид, autocannon 10/50/100 x 30 с
 MODE=limit ./run-all.sh     # то же с лимитером по умолчанию
-node make-report.js         # load/results/RESULTS.md из JSON
+./run-matching.sh           # сведение: глубокий аск YES, пересекающие BUY, nolimit 10/50/100 x 30 с
+node make-report.js         # load/results/RESULTS.md из JSON (режимы limit/nolimit, не matching)
 ```
 
 Переменные `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `REDIS_HOST`, `REDIS_PORT`, `REDIS_DB`
@@ -434,7 +497,8 @@ backend/test/
               realtime-ratelimit (WebSocket, rate limit), read-endpoints,
               payments.yookassa (раунд 2, 8),
               markets-catalog (FR-04, 8), candles (FR-15, 4)                     — 58 тестов
-load/         start-backend.sh, seed.js, run-load.js, run-all.sh, make-report.js, machine-info.sh, results/
+load/         start-backend.sh, seed.js, run-load.js, run-all.sh, seed-matching.js, run-matching.js,
+              run-matching.sh, matching-db.js, make-report.js, machine-info.sh, results/
 scripts/      repeat-race-tests.sh (10 повторов concurrency + ЮKassa)
 docs/test-report/tools/  capture-api.sh, capture-ws.js, render-terminal.js
 ```
