@@ -1,0 +1,36 @@
+{
+  "formula": "WX_total = SUM(balances.available_cash) + SUM(balances.reserved_cash) + SUM(markets.liquidity_total)",
+  "explanation": "A BUY-vs-SELL fill only moves cash between buyer, seller and the exchange fee sink (all in balances). A complementary YES+NO mint, if any, moves 1.0 WX per pair into markets.liquidity_total (spread/fees to exchange). Fees never leave the ledger. WX_total after the seed must equal WX_total after the load.",
+  "epsilon": 0.000001,
+  "before": {
+    "wx_available": 39998340.406,
+    "wx_reserved": 159.594,
+    "wx_collateral": 1500,
+    "wx_total": 40000000,
+    "neg_balances": 0,
+    "neg_positions": 0,
+    "trades": 3,
+    "trade_qty": 360,
+    "trade_value": 158.8,
+    "trade_fees": 1.588
+  },
+  "after": {
+    "wx_available": 39998340.406,
+    "wx_reserved": 159.594,
+    "wx_collateral": 1500,
+    "wx_total": 40000000,
+    "neg_balances": 0,
+    "neg_positions": 0,
+    "trades": 12774,
+    "trade_qty": 13131,
+    "trade_value": 5267.2,
+    "trade_fees": 52.672
+  },
+  "wxBefore": 40000000,
+  "wxAfter": 40000000,
+  "wxDelta": 0,
+  "conserved": true,
+  "noNegativeBalances": true,
+  "noNegativePositions": true,
+  "passed": true
+}
