@@ -107,6 +107,8 @@ describe('API /auth', () => {
     const rt2 = r1.body.data.refreshToken;
     expect(rt2).not.toBe(rt1);
 
+    // Rotation uses a 2s grace so a concurrent refresh does not look like theft.
+    await settle(2100);
     const reuse = await t.api().post(`${API}/auth/refresh`).send({ refreshToken: rt1 });
     expect(reuse.status).toBe(401);
     expect(reuse.body.error.message).toBe('Token reuse detected');
@@ -115,6 +117,33 @@ describe('API /auth', () => {
     expect(afterReuse.status).toBe(401);
     const active = await db('refresh_tokens').where({ user_id: u.id, is_revoked: false });
     expect(active).toHaveLength(0);
+    rnd.mockRestore();
+  });
+
+  it('two parallel POSTs /refresh with the same token: exactly one succeeds and only one new token stays active', async () => {
+    // Pin Math.random so BUG-06 clean-up cannot delete rows mid-race.
+    const rnd = jest.spyOn(Math, 'random').mockReturnValue(0.99);
+    const u = await createUser();
+    const login = await t.api().post(`${API}/auth/login`).send({ email: u.email, password: PASSWORD });
+    const rt1 = login.body.data.refreshToken;
+
+    const [a, b] = await Promise.all([
+      t.api().post(`${API}/auth/refresh`).send({ refreshToken: rt1 }),
+      t.api().post(`${API}/auth/refresh`).send({ refreshToken: rt1 }),
+    ]);
+    const statuses = [a.status, b.status].sort();
+    expect(statuses).toEqual([200, 401]);
+
+    const winner = a.status === 200 ? a : b;
+    const rt2 = winner.body.data.refreshToken;
+    expect(rt2).toBeTruthy();
+    expect(rt2).not.toBe(rt1);
+
+    const follow = await t.api().post(`${API}/auth/refresh`).send({ refreshToken: rt2 });
+    expect(follow.status).toBe(200);
+
+    const active = await db('refresh_tokens').where({ user_id: u.id, is_revoked: false });
+    expect(active).toHaveLength(1);
     rnd.mockRestore();
   });
 
@@ -141,7 +170,7 @@ describe('API /auth', () => {
     const rnd = jest.spyOn(Math, 'random').mockReturnValue(0.01);
     const r1 = await t.api().post(`${API}/auth/refresh`).send({ refreshToken: rt1 });
     rnd.mockRestore();
-    await settle(200);
+    await settle(2100);
     const rt2 = r1.body.data.refreshToken;
 
     const reuse = await t.api().post(`${API}/auth/refresh`).send({ refreshToken: rt1 });

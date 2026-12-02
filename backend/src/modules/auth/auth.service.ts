@@ -238,43 +238,77 @@ export class AuthService {
   async refreshToken(token: string): Promise<TokenPair> {
     const tokenHash = this.hashToken(token);
 
-    const storedToken = await db('refresh_tokens')
-      .where('token_hash', tokenHash)
-      .first();
+    const outcome = await db.transaction(async (trx) => {
+      // Lock the row or skip if a concurrent refresh already holds it, so two
+      // in-flight rotations cannot both issue a new token. A loser that skipped
+      // the lock must not run reuse detection: that would revoke the winner.
+      const storedToken = await trx('refresh_tokens')
+        .where('token_hash', tokenHash)
+        .forUpdate()
+        .skipLocked()
+        .first();
 
-    if (!storedToken) {
-      throw new UnauthorizedError('Invalid refresh token');
-    }
+      if (!storedToken) {
+        const existing = await trx('refresh_tokens').where('token_hash', tokenHash).first();
+        if (!existing) {
+          throw new UnauthorizedError('Invalid refresh token');
+        }
+        if (!existing.is_revoked && new Date(existing.expires_at) < new Date()) {
+          throw new AppError(ErrorCode.TOKEN_EXPIRED, 'Refresh token expired', 401);
+        }
+        throw new UnauthorizedError('Invalid refresh token');
+      }
 
-    if (storedToken.is_revoked) {
-      // Token reuse detection - revoke all tokens for this user
-      await db('refresh_tokens')
-        .where('user_id', storedToken.user_id)
-        .update({ is_revoked: true });
+      if (storedToken.is_revoked) {
+        // A concurrent refresh may have just claimed this row (loser arrived
+        // after the winner committed). Do not treat that as theft or the
+        // winner's new token would be revoked. After this short window,
+        // presenting the old token is reuse and the whole family is revoked.
+        const revokedAt = new Date(storedToken.updated_at).getTime();
+        if (Number.isFinite(revokedAt) && Date.now() - revokedAt < 2000) {
+          throw new UnauthorizedError('Invalid refresh token');
+        }
+        // Token reuse detection - revoke all tokens for this user.
+        // Return a marker so the transaction COMMITS; throwing here would roll back the revoke.
+        await trx('refresh_tokens')
+          .where('user_id', storedToken.user_id)
+          .update({ is_revoked: true });
+        return { kind: 'reuse' as const, userId: storedToken.user_id as string };
+      }
 
-      logger.warn('Refresh token reuse detected - all tokens revoked', {
-        userId: storedToken.user_id,
-      });
+      if (new Date(storedToken.expires_at) < new Date()) {
+        throw new AppError(ErrorCode.TOKEN_EXPIRED, 'Refresh token expired', 401);
+      }
 
-      throw new UnauthorizedError('Token reuse detected');
-    }
+      // Atomic rotation: only the holder of this lock can claim the token.
+      const [claimed] = await trx('refresh_tokens')
+        .where({ id: storedToken.id, is_revoked: false })
+        .update({
+          is_revoked: true,
+          updated_at: new Date(),
+        })
+        .returning('*');
 
-    if (new Date(storedToken.expires_at) < new Date()) {
-      throw new AppError(ErrorCode.TOKEN_EXPIRED, 'Refresh token expired', 401);
-    }
+      if (!claimed) {
+        throw new UnauthorizedError('Invalid refresh token');
+      }
 
-    // Revoke old token (token rotation)
-    await db('refresh_tokens').where('id', storedToken.id).update({
-      is_revoked: true,
-      updated_at: new Date(),
+      const user = await trx('users').where('id', storedToken.user_id).first();
+      if (!user || user.status !== 'active') {
+        throw new UnauthorizedError('User account inactive');
+      }
+
+      const tokens = await this.generateTokenPair(user.id, user.role, undefined, trx);
+      return { kind: 'ok' as const, tokens };
     });
 
-    const user = await db('users').where('id', storedToken.user_id).first();
-    if (!user || user.status !== 'active') {
-      throw new UnauthorizedError('User account inactive');
+    if (outcome.kind === 'reuse') {
+      logger.warn('Refresh token reuse detected - all tokens revoked', {
+        userId: outcome.userId,
+      });
+      throw new UnauthorizedError('Token reuse detected');
     }
-
-    return this.generateTokenPair(user.id, user.role);
+    return outcome.tokens;
   }
 
   async logout(userId: string, refreshToken?: string): Promise<void> {
@@ -309,7 +343,8 @@ export class AuthService {
   private async generateTokenPair(
     userId: string,
     role: string,
-    ip?: string
+    ip?: string,
+    exec: typeof db = db
   ): Promise<TokenPair> {
     const jti = crypto.randomUUID();
 
@@ -325,7 +360,7 @@ export class AuthService {
     const expiresAt = new Date();
     expiresAt.setDate(expiresAt.getDate() + 7); // 7 days
 
-    await db('refresh_tokens').insert({
+    await exec('refresh_tokens').insert({
       user_id: userId,
       token_hash: tokenHash,
       ip_address: ip ?? null,
